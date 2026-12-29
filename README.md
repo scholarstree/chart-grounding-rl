@@ -4,7 +4,7 @@
 
 This repository trains a 4B open-weight vision-language model (`unsloth/Qwen3.5-4B`) to output `[0, 1000]^4` bounding boxes for the chart elements it reads before writing a short calculation and final answer. At inference time, a deterministic CPU pixel mask erases the cited bars and attached ink-cluster labels to verify whether the prediction depends on those pixels.
 
-See [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md) for full details on data preparation, reward math, pixel-mask flagging rules, split-level risk-coverage curves, and debugging notes.
+See [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md) for full details on data preparation, reward math, pixel-mask flagging rules, split-level risk-coverage curves, and debugging notes. Pre-trained LoRA weights are hosted on Hugging Face at [`mundasuto/qwen3.5-4b-chart-grounding-rl`](https://huggingface.co/mundasuto/qwen3.5-4b-chart-grounding-rl).
 
 ![Two-stage TwSG-GRPO training and counterfactual pixel-mask pipeline](docs/assets/twsg_grpo_pipeline.svg)
 
@@ -103,7 +103,7 @@ python3 evals/run_eval.py \
   --batch-size 8
 ```
 
-> **Adapter weights:** `checkpoints/` is gitignored (~148 MB `bf16` LoRA adapter). Running Stage-1 SFT and Stage-2 GRPO above reproduces `checkpoints/v2_stage2_twsg_grpo` in ~2.5 hours on a 48 GB GPU (`L40S` or `A40`).
+> **Adapter weights:** Pre-trained `bf16` LoRA weights (`148 MB`) are published at [`mundasuto/qwen3.5-4b-chart-grounding-rl`](https://huggingface.co/mundasuto/qwen3.5-4b-chart-grounding-rl). You can also reproduce `checkpoints/v2_stage2_twsg_grpo` from scratch using the two training commands above (~2.5 hours on a 48 GB GPU).
 
 ---
 

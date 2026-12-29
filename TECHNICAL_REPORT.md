@@ -1,6 +1,6 @@
 # Technical Report: Verifiable Chart Grounding and Pixel-Mask Calibration (`chart-grounding-rl`)
 
-**Model:** `Qwen3.5-4B` (`bf16` LoRA, `38.76M` trainable parameters / `0.85%` of total weights)  
+**Model:** [`mundasuto/qwen3.5-4b-chart-grounding-rl`](https://huggingface.co/mundasuto/qwen3.5-4b-chart-grounding-rl) (`Qwen3.5-4B` `bf16` LoRA, `38.76M` trainable parameters / `0.85%` of total weights)  
 **Evaluation Suite:** `1,200` locked held-out charts and visual tables (`0` image overlap with training)  
 **Total Cloud GPU Spend:** `$5.47` across all architecture checks, training runs, and full evaluations  
 
