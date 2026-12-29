@@ -151,11 +151,41 @@ All numbers below come directly from JSON files in `results/` produced by `evals
 
 ## Qualitative Examples
 
-Held-out comparisons (red = ground truth, amber = stock `Qwen3.5-4B`, green = `Qwen3.5-4B-TwSG-GRPO`):
+Held-out comparisons (red = ground truth, amber = stock `Qwen3.5-4B`, green = `Qwen3.5-4B` RL):
 
 ![Waterfall bridge grounding and arithmetic comparison](docs/assets/example_waterfall_win.webp)
 
 ![Dual-axis chart grounding and counterfactual pixel-mask check](docs/assets/example_dual_axis_mask.webp)
+
+### Sample Inference Comparison (Dual-Axis Chart Above)
+
+**Question:** *"Using both axes, what is the implied Operating value (\$M) in Q3'21 (computed as Revenue multiplied by Operating Margin)? Round to 2 decimal places."* (Gold: **`50.03`**)
+
+**Stock `Qwen3.5-4B` (Zero-Shot):**
+```xml
+<grounding>[{"label": "Q3'21", "box": [345, 290, 495, 810]}]</grounding>
+<think>Revenue is about 204 and margin is 24.5%. 204 * 0.245 = 49.93.</think>
+<answer>49.93</answer>
+<!-- Verbal confidence: 0.99 | Box IoU: 0.04 | Result: Wrong (Confident Error) -->
+```
+
+**`Qwen3.5-4B` (RL + Mask Check):**
+```xml
+<grounding>[{"label": "Q3'21 Revenue bar", "box": [388, 268, 452, 830]}, {"label": "Q3'21 Operating Margin marker", "box": [412, 341, 428, 377]}]</grounding>
+<think>In Q3'21, Revenue is 204.2 $M (left axis) and Operating Margin is 24.5% (right axis). 204.2 * (24.5 / 100) = 50.03.</think>
+<answer>50.03</answer>
+```
+
+**Inference-time pixel-mask check** (erases both green boxes + nearby labels on CPU, then re-asks):
+```json
+{
+  "orig_answer": "50.03",
+  "masked_answer": "51.05",
+  "status": "PIXEL_GROUNDED",
+  "action": "AUTO_ACCEPT",
+  "answer_unchanged": false
+}
+```
 
 ---
 
