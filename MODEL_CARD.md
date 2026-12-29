@@ -124,3 +124,4 @@ For the CPU pixel-mask verification wrapper (`evals/pixel_mask_probe.py`), evalu
 - **Multiple-choice and True/False masking:** Pixel-mask verification works well on open-ended numeric charts (`78.4%` → `87.6%` at `50%` deferral) and tables (`89.0%` → `98.0%`), but is less reliable on `A/B/C/D` or `True/False` questions where the same option can be picked by chance after masking.
 - **Extra latency when verifying:** Running the optional pixel-mask check requires a second pass over the masked image (`~2×` inference time).
 - **Occasional math slips:** Even when the model boxes the right bars, it can occasionally make a subtraction or percentage error.
+- **Single-image input per query:** `<grounding>` boxes (`[x0, y0, x1, y1]`) have no `image_id` index and were trained on one image per prompt; compare multiple charts by querying each image separately or stitching them onto one canvas.
