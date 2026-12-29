@@ -68,7 +68,12 @@ if os.environ.get("CHART_RL_SKIP_MODEL_LOAD") != "1":
         attn_implementation="sdpa",
         use_kernels=True,
     )
-    model = PeftModel.from_pretrained(_base, ADAPTER_ID).merge_and_unload().to("cuda").eval()
+    model = (
+        PeftModel.from_pretrained(_base, ADAPTER_ID, torch_device="cpu")
+        .merge_and_unload()
+        .to("cuda")
+        .eval()
+    )
 
 
 @dataclass(frozen=True)
