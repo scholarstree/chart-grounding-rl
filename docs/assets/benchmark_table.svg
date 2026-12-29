@@ -9,9 +9,9 @@
       .bench-title { font-size: 13.5px; font-weight: 600; fill: #0f172a; letter-spacing: -0.015em; }
       .bench-sub { font-size: 10.5px; font-weight: 400; fill: #64748b; }
       .sub-lbl { font-size: 11px; font-weight: 400; fill: #64748b; }
-      .val { font-size: 13.5px; font-weight: 400; fill: #334155; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-      .val-ours { font-size: 13.5px; font-weight: 500; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-      .val-best { font-size: 13.5px; font-weight: 700; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+      .val { font-size: 12px; font-weight: 400; fill: #334155; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+      .val-ours { font-size: 12px; font-weight: 500; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+      .val-best { font-size: 12px; font-weight: 700; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
     </style>
   </defs>
   <rect x="0" y="0" width="1146" height="454" fill="#ffffff" rx="16" />
