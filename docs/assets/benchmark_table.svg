@@ -1,136 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="658" viewBox="0 0 1408 658" role="img" aria-label="Benchmark Results">
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="454" viewBox="0 0 1140 454" role="img" aria-label="Benchmark Results">
   <defs>
     <style>
       .font { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-      .hdr-label { font-size: 14px; font-weight: 400; fill: #64748b; letter-spacing: -0.01em; }
-      .hdr-title { font-size: 14px; font-weight: 600; fill: #0f172a; letter-spacing: -0.015em; }
-      .hdr-sub { font-size: 11px; font-weight: 400; fill: #64748b; }
-      .hdr-sub-ours { font-size: 11px; font-weight: 500; fill: #9a3412; }
-      .bench-title { font-size: 14.5px; font-weight: 600; fill: #0f172a; letter-spacing: -0.015em; }
-      .bench-sub { font-size: 11.5px; font-weight: 400; fill: #64748b; }
-      .sub-lbl { font-size: 12px; font-weight: 400; fill: #64748b; }
-      .val { font-size: 15px; font-weight: 400; fill: #334155; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-      .val-ours { font-size: 15px; font-weight: 500; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-      .val-best { font-size: 15px; font-weight: 700; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+      .hdr-label { font-size: 13px; font-weight: 400; fill: #64748b; letter-spacing: -0.01em; }
+      .hdr-title { font-size: 13px; font-weight: 600; fill: #0f172a; letter-spacing: -0.015em; }
+      .hdr-sub { font-size: 10.5px; font-weight: 400; fill: #64748b; }
+      .hdr-sub-ours { font-size: 10.5px; font-weight: 500; fill: #9a3412; }
+      .bench-title { font-size: 13.5px; font-weight: 600; fill: #0f172a; letter-spacing: -0.015em; }
+      .bench-sub { font-size: 10.5px; font-weight: 400; fill: #64748b; }
+      .sub-lbl { font-size: 11px; font-weight: 400; fill: #64748b; }
+      .val { font-size: 13.5px; font-weight: 400; fill: #334155; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+      .val-ours { font-size: 13.5px; font-weight: 500; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+      .val-best { font-size: 13.5px; font-weight: 700; fill: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
     </style>
   </defs>
-  <rect x="0" y="0" width="1408" height="658" fill="#ffffff" rx="16" />
-  <path d="M 402,28 H 506 Q 520,28 520,42 V 624 H 388 V 42 Q 388,28 402,28 Z" fill="#ffdcd1" />
-  <text x="44" y="67" class="font hdr-label">Benchmark</text>
-  <text x="406" y="62" class="font hdr-title">Qwen3.5-4B</text>
-  <text x="406" y="80" class="font hdr-sub-ours">RL + Mask Check</text>
-  <text x="546" y="62" class="font hdr-title">Answer-Only</text>
-  <text x="546" y="80" class="font hdr-sub">RL Control (4B)</text>
-  <text x="686" y="62" class="font hdr-title">Stage-1 SFT</text>
-  <text x="686" y="80" class="font hdr-sub">400 Rows (4B)</text>
-  <text x="826" y="62" class="font hdr-title">Qwen3.5-4B</text>
-  <text x="826" y="80" class="font hdr-sub">Zero-Shot</text>
-  <text x="966" y="62" class="font hdr-title">Qwen4-35B</text>
-  <text x="966" y="80" class="font hdr-sub">A3B MoE</text>
-  <text x="1106" y="62" class="font hdr-title">Qwen3.5-9B</text>
-  <text x="1106" y="80" class="font hdr-sub">Dense</text>
-  <text x="1246" y="62" class="font hdr-title">Gemma-4-26B</text>
-  <text x="1246" y="80" class="font hdr-sub">A4B MoE</text>
-  <line x1="44" y1="108" x2="1364" y2="108" stroke="#e2e8f0" stroke-width="1" />
-  <text x="44" y="142" class="font bench-title">FinChart-Bench</text>
-  <text x="44" y="161" class="font bench-sub">500 financial charts</text>
-  <text x="236" y="141" class="font sub-lbl">Strict</text>
-  <text x="406" y="141" class="font val-ours">63.6%</text>
-  <text x="546" y="141" class="font val">65.8%</text>
-  <text x="686" y="141" class="font val">62.0%</text>
-  <text x="826" y="141" class="font val">53.2%</text>
-  <text x="966" y="141" class="font val-best">78.8%</text>
-  <text x="1106" y="141" class="font val">66.0%</text>
-  <text x="1246" y="141" class="font val">64.2%</text>
-  <text x="236" y="168" class="font sub-lbl">Relaxed</text>
-  <text x="406" y="168" class="font val-ours">65.6%</text>
-  <text x="546" y="168" class="font val">68.0%</text>
-  <text x="686" y="168" class="font val">64.0%</text>
-  <text x="826" y="168" class="font val">54.6%</text>
-  <text x="966" y="168" class="font val-best">79.8%</text>
-  <text x="1106" y="168" class="font val">68.2%</text>
-  <text x="1246" y="168" class="font val">64.8%</text>
-  <line x1="44" y1="192" x2="1364" y2="192" stroke="#e2e8f0" stroke-width="1" />
-  <text x="44" y="226" class="font bench-title">Grounded Stress</text>
-  <text x="44" y="245" class="font bench-sub">500 boxed charts</text>
-  <text x="236" y="225" class="font sub-lbl">G+A+ (IoU ≥ 0.5)</text>
-  <text x="406" y="225" class="font val-best">41.25%</text>
-  <text x="546" y="225" class="font val">33.50%</text>
-  <text x="686" y="225" class="font val">39.25%</text>
-  <text x="826" y="225" class="font val">0.75%</text>
-  <text x="966" y="225" class="font val">28.75%</text>
-  <text x="1106" y="225" class="font val">1.25%</text>
-  <text x="1246" y="225" class="font val">0.25%</text>
-  <text x="236" y="252" class="font sub-lbl">G−A+ ↓</text>
-  <text x="406" y="252" class="font val-best">50.75%</text>
-  <text x="546" y="252" class="font val">58.50%</text>
-  <text x="686" y="252" class="font val">52.25%</text>
-  <text x="826" y="252" class="font val">71.75%</text>
-  <text x="966" y="252" class="font val">63.75%</text>
-  <text x="1106" y="252" class="font val">85.50%</text>
-  <text x="1246" y="252" class="font val">89.25%</text>
-  <line x1="44" y1="276" x2="1364" y2="276" stroke="#e2e8f0" stroke-width="1" />
-  <text x="44" y="305" class="font bench-title">Box Overlap</text>
-  <text x="44" y="323" class="font bench-sub">Spatial localization</text>
-  <text x="236" y="314" class="font sub-lbl">Mean IoU</text>
-  <text x="406" y="314" class="font val-best">0.393</text>
-  <text x="546" y="314" class="font val">0.368</text>
-  <text x="686" y="314" class="font val">0.382</text>
-  <text x="826" y="314" class="font val">0.050</text>
-  <text x="966" y="314" class="font val">0.359</text>
-  <text x="1106" y="314" class="font val">0.052</text>
-  <text x="1246" y="314" class="font val">0.042</text>
-  <line x1="44" y1="342" x2="1364" y2="342" stroke="#e2e8f0" stroke-width="1" />
-  <text x="44" y="371" class="font bench-title">Counterfactual Twins</text>
-  <text x="44" y="389" class="font bench-sub">100 paired charts</text>
-  <text x="236" y="380" class="font sub-lbl">Paired Acc+</text>
-  <text x="406" y="380" class="font val-ours">80.0%</text>
-  <text x="546" y="380" class="font val">80.0%</text>
-  <text x="686" y="380" class="font val">80.0%</text>
-  <text x="826" y="380" class="font val">48.0%</text>
-  <text x="966" y="380" class="font val">87.0%</text>
-  <text x="1106" y="380" class="font val-best">91.0%</text>
-  <text x="1246" y="380" class="font val">81.0%</text>
-  <line x1="44" y1="408" x2="1364" y2="408" stroke="#e2e8f0" stroke-width="1" />
-  <text x="44" y="437" class="font bench-title">Table Retention</text>
-  <text x="44" y="455" class="font bench-sub">200 visual tables</text>
-  <text x="236" y="446" class="font sub-lbl">Accuracy</text>
-  <text x="406" y="446" class="font val-ours">89.0%</text>
-  <text x="546" y="446" class="font val">89.0%</text>
-  <text x="686" y="446" class="font val-best">89.5%</text>
-  <text x="826" y="446" class="font val">84.5%</text>
-  <text x="966" y="446" class="font val">85.5%</text>
-  <text x="1106" y="446" class="font val">75.5%</text>
-  <text x="1246" y="446" class="font val">89.0%</text>
-  <line x1="44" y1="474" x2="1364" y2="474" stroke="#e2e8f0" stroke-width="1" />
-  <text x="44" y="508" class="font bench-title">Overall</text>
-  <text x="44" y="527" class="font bench-sub">1,200 held-out</text>
-  <text x="236" y="507" class="font sub-lbl">Raw</text>
-  <text x="406" y="507" class="font val-ours">74.00%</text>
-  <text x="546" y="507" class="font val">74.75%</text>
-  <text x="686" y="507" class="font val">73.25%</text>
-  <text x="826" y="507" class="font val">62.17%</text>
-  <text x="966" y="507" class="font val-best">80.42%</text>
-  <text x="1106" y="507" class="font val">70.83%</text>
-  <text x="1246" y="507" class="font val">73.58%</text>
-  <text x="236" y="534" class="font sub-lbl">Accepted</text>
-  <text x="406" y="534" class="font val-ours">76.3%</text>
-  <text x="546" y="534" class="font val">74.8%</text>
-  <text x="686" y="534" class="font val">73.2%</text>
-  <text x="826" y="534" class="font val">62.2%</text>
-  <text x="966" y="534" class="font val-best">80.4%</text>
-  <text x="1106" y="534" class="font val">70.8%</text>
-  <text x="1246" y="534" class="font val">73.6%</text>
-  <line x1="44" y1="558" x2="1364" y2="558" stroke="#e2e8f0" stroke-width="1" />
-  <text x="44" y="587" class="font bench-title">Calibration</text>
-  <text x="44" y="605" class="font bench-sub">Conf ≥ 0.80 on errors</text>
-  <text x="236" y="596" class="font sub-lbl">ConfErr ↓</text>
-  <text x="406" y="596" class="font val-ours">45.8%</text>
-  <text x="546" y="596" class="font val">97.7%</text>
-  <text x="686" y="596" class="font val">97.5%</text>
-  <text x="826" y="596" class="font val">80.2%</text>
-  <text x="966" y="596" class="font val">76.2%</text>
-  <text x="1106" y="596" class="font val">80.3%</text>
-  <text x="1246" y="596" class="font val-best">31.5%</text>
-  <line x1="44" y1="624" x2="1364" y2="624" stroke="#e2e8f0" stroke-width="1" />
+  <rect x="0" y="0" width="1140" height="454" fill="#ffffff" rx="16" />
+  <path d="M 336,12 H 414 Q 428,12 428,26 V 436 H 322 V 26 Q 322,12 336,12 Z" fill="#ffdcd1" />
+  <text x="24" y="42" class="font hdr-label">Benchmark</text>
+  <text x="332" y="38" class="font hdr-title">Qwen3.5-4B</text>
+  <text x="332" y="53" class="font hdr-sub-ours">RL + Mask Check</text>
+  <text x="446" y="38" class="font hdr-title">Answer-Only</text>
+  <text x="446" y="53" class="font hdr-sub">RL Control (4B)</text>
+  <text x="560" y="38" class="font hdr-title">Stage-1 SFT</text>
+  <text x="560" y="53" class="font hdr-sub">400 Rows (4B)</text>
+  <text x="674" y="38" class="font hdr-title">Qwen3.5-4B</text>
+  <text x="674" y="53" class="font hdr-sub">Zero-Shot</text>
+  <text x="788" y="38" class="font hdr-title">Qwen4-35B</text>
+  <text x="788" y="53" class="font hdr-sub">A3B MoE</text>
+  <text x="902" y="38" class="font hdr-title">Qwen3.5-9B</text>
+  <text x="902" y="53" class="font hdr-sub">Dense</text>
+  <text x="1016" y="38" class="font hdr-title">Gemma-4-26B</text>
+  <text x="1016" y="53" class="font hdr-sub">A4B MoE</text>
+  <line x1="24" y1="72" x2="1116" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="96" class="font bench-title">FinChart-Bench</text>
+  <text x="24" y="112" class="font bench-sub">500 financial charts</text>
+  <text x="196" y="96" class="font sub-lbl">Strict</text>
+  <text x="332" y="96" class="font val-ours">63.6%</text>
+  <text x="446" y="96" class="font val">65.8%</text>
+  <text x="560" y="96" class="font val">62.0%</text>
+  <text x="674" y="96" class="font val">53.2%</text>
+  <text x="788" y="96" class="font val-best">78.8%</text>
+  <text x="902" y="96" class="font val">66.0%</text>
+  <text x="1016" y="96" class="font val">64.2%</text>
+  <text x="196" y="117" class="font sub-lbl">Relaxed</text>
+  <text x="332" y="117" class="font val-ours">65.6%</text>
+  <text x="446" y="117" class="font val">68.0%</text>
+  <text x="560" y="117" class="font val">64.0%</text>
+  <text x="674" y="117" class="font val">54.6%</text>
+  <text x="788" y="117" class="font val-best">79.8%</text>
+  <text x="902" y="117" class="font val">68.2%</text>
+  <text x="1016" y="117" class="font val">64.8%</text>
+  <line x1="24" y1="132" x2="1116" y2="132" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="156" class="font bench-title">Grounded Stress</text>
+  <text x="24" y="172" class="font bench-sub">500 boxed charts</text>
+  <text x="196" y="156" class="font sub-lbl">G+A+ (IoU ≥ 0.5)</text>
+  <text x="332" y="156" class="font val-best">41.25%</text>
+  <text x="446" y="156" class="font val">33.50%</text>
+  <text x="560" y="156" class="font val">39.25%</text>
+  <text x="674" y="156" class="font val">0.75%</text>
+  <text x="788" y="156" class="font val">28.75%</text>
+  <text x="902" y="156" class="font val">1.25%</text>
+  <text x="1016" y="156" class="font val">0.25%</text>
+  <text x="196" y="177" class="font sub-lbl">G−A+ ↓</text>
+  <text x="332" y="177" class="font val-best">50.75%</text>
+  <text x="446" y="177" class="font val">58.50%</text>
+  <text x="560" y="177" class="font val">52.25%</text>
+  <text x="674" y="177" class="font val">71.75%</text>
+  <text x="788" y="177" class="font val">63.75%</text>
+  <text x="902" y="177" class="font val">85.50%</text>
+  <text x="1016" y="177" class="font val">89.25%</text>
+  <line x1="24" y1="192" x2="1116" y2="192" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="212" class="font bench-title">Box Overlap</text>
+  <text x="24" y="227" class="font bench-sub">Spatial localization</text>
+  <text x="196" y="220" class="font sub-lbl">Mean IoU</text>
+  <text x="332" y="220" class="font val-best">0.393</text>
+  <text x="446" y="220" class="font val">0.368</text>
+  <text x="560" y="220" class="font val">0.382</text>
+  <text x="674" y="220" class="font val">0.050</text>
+  <text x="788" y="220" class="font val">0.359</text>
+  <text x="902" y="220" class="font val">0.052</text>
+  <text x="1016" y="220" class="font val">0.042</text>
+  <line x1="24" y1="238" x2="1116" y2="238" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="258" class="font bench-title">Counterfactual Twins</text>
+  <text x="24" y="273" class="font bench-sub">100 paired charts</text>
+  <text x="196" y="266" class="font sub-lbl">Paired Acc+</text>
+  <text x="332" y="266" class="font val-ours">80.0%</text>
+  <text x="446" y="266" class="font val">80.0%</text>
+  <text x="560" y="266" class="font val">80.0%</text>
+  <text x="674" y="266" class="font val">48.0%</text>
+  <text x="788" y="266" class="font val">87.0%</text>
+  <text x="902" y="266" class="font val-best">91.0%</text>
+  <text x="1016" y="266" class="font val">81.0%</text>
+  <line x1="24" y1="284" x2="1116" y2="284" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="304" class="font bench-title">Table Retention</text>
+  <text x="24" y="319" class="font bench-sub">200 visual tables</text>
+  <text x="196" y="312" class="font sub-lbl">Accuracy</text>
+  <text x="332" y="312" class="font val-ours">89.0%</text>
+  <text x="446" y="312" class="font val">89.0%</text>
+  <text x="560" y="312" class="font val-best">89.5%</text>
+  <text x="674" y="312" class="font val">84.5%</text>
+  <text x="788" y="312" class="font val">85.5%</text>
+  <text x="902" y="312" class="font val">75.5%</text>
+  <text x="1016" y="312" class="font val">89.0%</text>
+  <line x1="24" y1="330" x2="1116" y2="330" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="354" class="font bench-title">Overall</text>
+  <text x="24" y="370" class="font bench-sub">1,200 held-out</text>
+  <text x="196" y="354" class="font sub-lbl">Raw</text>
+  <text x="332" y="354" class="font val-ours">74.00%</text>
+  <text x="446" y="354" class="font val">74.75%</text>
+  <text x="560" y="354" class="font val">73.25%</text>
+  <text x="674" y="354" class="font val">62.17%</text>
+  <text x="788" y="354" class="font val-best">80.42%</text>
+  <text x="902" y="354" class="font val">70.83%</text>
+  <text x="1016" y="354" class="font val">73.58%</text>
+  <text x="196" y="375" class="font sub-lbl">Accepted</text>
+  <text x="332" y="375" class="font val-ours">76.3%</text>
+  <text x="446" y="375" class="font val">74.8%</text>
+  <text x="560" y="375" class="font val">73.2%</text>
+  <text x="674" y="375" class="font val">62.2%</text>
+  <text x="788" y="375" class="font val-best">80.4%</text>
+  <text x="902" y="375" class="font val">70.8%</text>
+  <text x="1016" y="375" class="font val">73.6%</text>
+  <line x1="24" y1="390" x2="1116" y2="390" stroke="#e2e8f0" stroke-width="1" />
+  <text x="24" y="410" class="font bench-title">Calibration</text>
+  <text x="24" y="425" class="font bench-sub">Conf ≥ 0.80 on errors</text>
+  <text x="196" y="418" class="font sub-lbl">ConfErr ↓</text>
+  <text x="332" y="418" class="font val-ours">45.8%</text>
+  <text x="446" y="418" class="font val">97.7%</text>
+  <text x="560" y="418" class="font val">97.5%</text>
+  <text x="674" y="418" class="font val">80.2%</text>
+  <text x="788" y="418" class="font val">76.2%</text>
+  <text x="902" y="418" class="font val">80.3%</text>
+  <text x="1016" y="418" class="font val-best">31.5%</text>
+  <line x1="24" y1="436" x2="1116" y2="436" stroke="#e2e8f0" stroke-width="1" />
 </svg>
