@@ -1,0 +1,12 @@
+gradio==6.32.0
+spaces
+torch==2.13.0
+torchvision==0.28.0
+transformers==5.23.0
+peft==0.22.0
+accelerate==1.15.0
+kernels==0.18.3
+einops==0.8.2
+numpy>=1.26.0
+scipy>=1.13.0
+Pillow>=11.0.0,<13

@@ -16,6 +16,7 @@ tags:
 
 **4B vision-language adapter trained to box the exact chart bars or table cells it reads before calculating an answer.**
 
+[![Live Space](https://img.shields.io/badge/%F0%9F%9A%80%20Live%20Demo-HF%20ZeroGPU%20Space-FF4B4B?style=flat-square)](https://huggingface.co/spaces/mundasuto/chart-grounding-rl)
 [![GitHub Repo](https://img.shields.io/badge/%F0%9F%92%BB%20GitHub-scholarstree%2Fchart--grounding--rl-0F172A?style=flat-square)](https://github.com/scholarstree/chart-grounding-rl)
 [![Technical Report](https://img.shields.io/badge/%F0%9F%93%84%20Technical%20Report-Read%20on%20GitHub-4F46E5?style=flat-square)](https://github.com/scholarstree/chart-grounding-rl/blob/main/TECHNICAL_REPORT.md)
 [![Base Model](https://img.shields.io/badge/Base%20Model-unsloth%2FQwen3.5--4B-059669?style=flat-square)](https://huggingface.co/unsloth/Qwen3.5-4B)

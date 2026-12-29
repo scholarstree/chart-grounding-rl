@@ -2,6 +2,7 @@
 
 **Verifiable financial chart reading with reinforcement learning and inference-time pixel-mask verification (`Qwen3.5-4B`).**
 
+[![Live Space](https://img.shields.io/badge/%F0%9F%9A%80%20Live%20Demo-HF%20ZeroGPU%20Space-FF4B4B?style=flat-square)](https://huggingface.co/spaces/mundasuto/chart-grounding-rl)
 [![Hugging Face Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Model%20Weights-qwen3.5--4b--chart--grounding--rl-FFD21E?style=flat-square)](https://huggingface.co/mundasuto/qwen3.5-4b-chart-grounding-rl)
 [![Technical Report](https://img.shields.io/badge/%F0%9F%93%84%20Technical%20Report-TECHNICAL__REPORT.md-0F172A?style=flat-square)](TECHNICAL_REPORT.md)
 [![Base Model](https://img.shields.io/badge/Base%20Model-Qwen3.5--4B-4F46E5?style=flat-square)](https://huggingface.co/unsloth/Qwen3.5-4B)
@@ -170,6 +171,7 @@ chart-grounding-rl/
 ├── evals/                # 4-quadrant grounding scorer, CPU ink-cluster pixel masker, eval runner
 ├── baselines/            # Zero-shot Molmo3-4B and Qwen3.5-4B evaluation scripts
 ├── hub/                  # Hugging Face upload script and local CPU box viewer
+├── space/                # Live Hugging Face ZeroGPU Gradio app (app.py + examples)
 ├── results/              # Tracked evaluation JSONs backing every reported number
 └── tests/                # 11 CPU unit tests (pytest)
 ```
