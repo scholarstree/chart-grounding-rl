@@ -34,7 +34,7 @@ This project trains a small **4-billion-parameter** open-weight model (`unsloth/
 
 ---
 
-## 2. The Problem in Plain Language
+## 2. The Problem
 
 Suppose an analyst asks a vision model: *"What is Q3'21 Revenue multiplied by Operating Margin?"* on a dual-axis chart where bars show Revenue (`$204.2M`, left axis) and a line shows Operating Margin (`24.5%`, right axis).
 
