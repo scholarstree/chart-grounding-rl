@@ -87,13 +87,17 @@ python3 train/stage2_perceptual_grpo.py \
 
 # Full N=1,200 evaluation — Row 5 (TwSG-GRPO)
 python3 evals/run_eval.py \
+  --row-id v2_row5_qwen35_twsg_grpo \
   --model-path checkpoints/v2_stage2_twsg_grpo \
+  --output-json results/v2_row5_qwen35_twsg_grpo.json \
   --verbal-confidence-prompt \
   --batch-size 12
 
 # Full N=1,200 evaluation — Row 6 (with counterfactual pixel-mask deferral)
 python3 evals/run_eval.py \
+  --row-id v3_row6_qwen35_twsg_grpo_label_aware_mask \
   --model-path checkpoints/v2_stage2_twsg_grpo \
+  --output-json results/v3_row6_qwen35_twsg_grpo_label_aware_mask.json \
   --verbal-confidence-prompt \
   --enable-pixel-mask-probe \
   --batch-size 8
@@ -134,7 +138,7 @@ All numbers below come directly from JSON files in `results/` produced by `evals
 | Model | FinChart Strict / Relaxed | Paired-Twin Acc+ | Grounded `G+A+` | Mean IoU | Table Retention | JSON |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | `allenai/Molmo3-4B` (`MolmoPoint` head) | 19.2% / 20.7% | 31.3% | 0.00% | 0.027 | 73.0% | `results/row1_molmo3_zeroshot.json` |
-| `unsloth/Qwen3.5-4B` (`[0, 1000]^4` tokens) | **42.9% / 45.0%** | **43.8%** | **1.02%** | **0.055** | **84.0%** | `results/row2_qwen35_zeroshot.json` |
+| `unsloth/Qwen3.5-4B` (`[0, 1000]^4` tokens) | **42.9% / 44.9%** | **43.8%** | **1.02%** | **0.055** | **84.0%** | `results/row2_qwen35_zeroshot.json` |
 
 ### Summary of Findings
 

@@ -1,7 +1,7 @@
 """Auto-sync checkpoints, evaluation JSONs, and strictly-traced MODEL_CARD.md to Hugging Face Hub.
 
-Ensures zero data loss when terminating a Cloud RunPod instance immediately after Wave 4,
-and enforces Hard Rule 5 (No Fake Metrics: every cell traces directly to results/*.json).
+Ensures zero data loss when terminating a cloud GPU instance after evaluation,
+and enforces that every reported metric traces directly to results/*.json.
 """
 
 from __future__ import annotations
@@ -14,12 +14,12 @@ from typing import Any
 from chart_grounding_rl.constants import DEFAULT_RESULTS_DIR
 
 ROW_SPECS = [
-    ("row1_molmo3_zeroshot.json", "allenai/Molmo3-4B (Zero-Shot)"),
-    ("row2_qwen35_zeroshot.json", "unsloth/Qwen3.5-4B (Zero-Shot + Verbal Self-Probing)"),
-    ("row3_qwen35_sft.json", "Qwen3.5-4B + Stage-1 Cold-Start SFT (400 rows)"),
-    ("row4_qwen35_ans_only_grpo.json", "Qwen3.5-4B + Answer-Only Vision-GRPO (Control)"),
-    ("row5_qwen35_twsg_grpo.json", "Qwen3.5-4B-TwSG-GRPO (Full Perceptual RL + 15% Replay)"),
-    ("row6_qwen35_twsg_masked_deferral.json", "Qwen3.5-4B-TwSG-GRPO + Counterfactual Pixel-Mask Deferral"),
+    ("row1_molmo3_zeroshot.json", "allenai/Molmo3-4B (Zero-Shot, N=560 gate)"),
+    ("v2_row2_qwen35_zeroshot_full1200.json", "unsloth/Qwen3.5-4B (Zero-Shot + Verbal Self-Probing)"),
+    ("v2_row3_qwen35_stage1_sft.json", "Qwen3.5-4B + Stage-1 Cold-Start SFT (400 rows)"),
+    ("v2_row4_qwen35_answer_only_grpo.json", "Qwen3.5-4B + Answer-Only Vision-GRPO (Control)"),
+    ("v2_row5_qwen35_twsg_grpo.json", "Qwen3.5-4B-TwSG-GRPO (Full Perceptual RL + 15% Replay)"),
+    ("v3_row6_qwen35_twsg_grpo_label_aware_mask.json", "Qwen3.5-4B-TwSG-GRPO + Label-Aware Pixel-Mask Deferral"),
 ]
 
 

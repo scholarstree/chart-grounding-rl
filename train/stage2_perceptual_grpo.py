@@ -1,9 +1,9 @@
-"""Wave 3 (Stage 2 / Rows 4 & 5): Perceptual Vision-GRPO with 15% Visual-Table Replay.
+"""Stage 2 (Rows 4 & 5): Perceptual Vision-GRPO with 15% Visual-Table Replay.
 
 Supports:
   --ablation full-twsg     (Row 5: R_spatial + R_acc + R_fmt_len across 2,000 rows incl. 15% table replay)
   --ablation answer-only   (Row 4: R_spatial = 0 control proving G-A+ shortcut inflation without IoU reward)
-  --gpu-profile 48gb       (Default for RunPod L40S / RTX A6000 48GB: 768x768, G=6, batch=2, accum=4)
+  --gpu-profile 48gb       (Default for 48GB GPUs: 768x768, G=4, batch=2, accum=4)
   --gpu-profile 24gb       (Fallback for 24GB GPUs: 512x512, G=4, batch=1, accum=8)
 
 CRITICAL GPU RULE (Qwen3.5-4B hybrid Gated DeltaNet / Attention):

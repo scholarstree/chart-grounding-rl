@@ -1,9 +1,5 @@
-# Local env & private notes
+# Local environment
 .env
-PRIVATE_ANTIGRAVITY_SPEC_CHART_RL.md
-.antigravity/
-HANDOVER*.md
-*MASTER_SPEC*.md
 
 # Datasets, rendered charts, and portable bundles
 data/

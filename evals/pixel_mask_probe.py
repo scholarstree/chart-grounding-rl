@@ -1,4 +1,4 @@
-"""Counterfactual Pixel-Mask Confidence Probe & Small-Footnote 2x Crop Helper (<2 ms CPU).
+"""Counterfactual Pixel-Mask Confidence Probe & Small-Footnote 2x Crop Helper (~6-13 ms CPU).
 
 Erases the exact [0, 1000]^4 pixels cited inside <grounding>...</grounding> via deterministic
 mean-background fill / Gaussian blur (Pillow + NumPy) and verifies whether the model's answer

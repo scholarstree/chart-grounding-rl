@@ -305,7 +305,7 @@ def evaluate_bundle(
         resolved_results = DEFAULT_RESULTS_DIR.resolve()
         if str(resolved_out).startswith(str(resolved_results)):
             raise ValueError(
-                "Hard Rule 5 violation prevented: MockSmokePredictor cannot write inside results/."
+                "MockSmokePredictor cannot write inside results/."
             )
 
     if predictor is None:

@@ -176,8 +176,8 @@ def test_run_eval_blocks_fake_results_dir_and_runs_smoke_in_tmp(tmp_path: Path) 
     bundle_dir.mkdir()
     pq.write_table(pa.Table.from_pylist([row]), bundle_dir / "eval_grounded_stress.parquet")
 
-    # Attempting to write MockSmokePredictor inside real results/ must raise ValueError (Hard Rule 5)
-    with pytest.raises(ValueError, match="Hard Rule 5"):
+    # Attempting to write MockSmokePredictor inside real results/ must raise ValueError
+    with pytest.raises(ValueError, match="MockSmokePredictor cannot write inside results/"):
         evaluate_bundle(
             row_id="illegal_mock",
             model_label="mock",

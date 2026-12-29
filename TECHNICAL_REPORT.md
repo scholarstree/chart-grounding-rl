@@ -104,7 +104,7 @@ Before investing in reinforcement learning, we benchmarked two 4B open-weight vi
 | Model | Pointing Mechanism | Financial Charts (1% / 5%) | Edited-Value Pairs | Verified Reading (`G+A+`) | Avg Box Overlap | Table Reading |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `allenai/Molmo3-4B` | Separate patch pointing head (`MolmoPoint`) | `19.2%` / `20.7%` | `31.3%` | `0.00%` | `0.027` | `73.0%` |
-| **`unsloth/Qwen3.5-4B`** | **Native `[0, 1000]^4` coordinate tokens** | **`42.9%` / `45.0%`** | **`43.8%`** | **`1.02%`** | **`0.055`** | **`84.0%`** |
+| **`unsloth/Qwen3.5-4B`** | **Native `[0, 1000]^4` coordinate tokens** | **`42.9%` / `44.9%`** | **`43.8%`** | **`1.02%`** | **`0.055`** | **`84.0%`** |
 
 `Qwen3.5-4B` won on every metric and emits box coordinates as ordinary text tokens under an Apache-2.0 license, allowing one unified reinforcement learning loop to optimize both box placement and arithmetic together.
 
@@ -251,7 +251,7 @@ Counterfactual pixel masking behaves very differently on **open-ended numeric qu
 | **Verified Reading (`500` open-ended charts)** | **`0.646`** | `78.4%` | `80.9%` | `81.7%` | **`87.6%`** (`+9.2` pts) | `50.9%` |
 | **Table Reading (`200` visual tables)** | **`0.638`** | `89.0%` | `90.6%` | `88.6%` | **`98.0%`** (`+9.0` pts) | `68.2%` |
 | **Financial Charts (`500` `FinChart-Bench`)** | `0.460` | `63.6%` | `63.5%` | `64.0%` | `60.0%` | `40.1%` |
-| **Overall (`1,200` tests)** | `0.581` | `74.0%` | `76.5%` | `76.3%` *(at 43.8%)* | — | **`45.8%`** |
+| **Overall (`1,200` tests)** | `0.581` | `74.0%` | `76.5%` | `75.0%` | `78.3%` | **`45.8%`** |
 
 **Why `FinChart-Bench` AUROC is lower (`0.460`) than open-ended charts (`0.646`) and tables (`0.638`):**  
 On an open-ended numeric chart, erasing a bar forces the model to guess a different number (`50.03 → 51.05`). On `FinChart-Bench`, many items are 4-option multiple choice (`A/B/C/D`) or `True/False`: even with the target bar erased, the model still has a `25%`–`50%` chance of outputting the same option letter, causing the probe to defer `61.0%` of `FinChart-Bench` items. This makes counterfactual pixel masking best suited for **open-ended numeric extraction and table QA**.
@@ -302,7 +302,7 @@ On a held-out `RefChartQA` comparison (*"What is the difference in value between
 | Stage | Hardware | Duration | Cost |
 | :--- | :--- | :---: | :---: |
 | Data pipeline, twin rendering, pHash audit, unit tests | Local CPU (`CUDA_VISIBLE_DEVICES=""`) | ~35 min | `$0.00` |
-| Wave-2 Architecture Gate (`Molmo3-4B` vs `Qwen3.5-4B`) | RunPod `RTX 4090` / `A40` | ~25 min | `~$0.35` |
+| Pre-Training Architecture Gate (`Molmo3-4B` vs `Qwen3.5-4B`) | RunPod `RTX 4090` / `A40` | ~25 min | `~$0.35` |
 | `v1` debugging + `v2` L40S SFT + Answer-Only GRPO + Full GRPO + `N=1,200` evals | RunPod `L40S 48 GB` | ~4.5 hrs | `~$4.53` |
 | `v3` Row 6 full `N = 1,200` pixel-mask + `<answer>` logprob eval | RunPod `NVIDIA A40 48 GB` | 54 min | `$0.59` |
 | **Total Cloud GPU Cost** | — | — | **`$5.47`** |
