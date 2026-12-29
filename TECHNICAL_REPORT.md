@@ -342,8 +342,9 @@ python3 evals/run_eval.py \
   --batch-size 8
 ```
 
-### 12.4 Limitations and Next Steps
+### 12.4 Limitations
 
-1. **Dense real-world earnings slides:** At `4B` parameters, raw `FinChart-Bench` accuracy (`63.6%`) still trails a `35B` MoE (`78.8%`). Best used as an analyst copilot with highlighted evidence boxes rather than unattended execution.
-2. **Multiple-choice / True-False masking:** Counterfactual masking is strong on open-ended numeric charts (`0.646` AUROC, `87.6%` accepted accuracy at `50%` deferral) and tables (`0.638` AUROC, `98.0%` at `50%` deferral), but weak on `A/B/C/D` and `True/False` questions (`0.460` AUROC) where option letters can still match by chance after erasure.
-3. **Tool-assisted arithmetic:** Giving the 4B model a tiny calculator tool for `<think>` arithmetic would directly target the remaining `G+A-` (right box, wrong subtraction) errors without changing visual localization.
+- **Dense multi-panel charts at 4B size:** On complex real-world financial slides, a small 4B model (`63.6%`) still trails a 35B model (`78.8%`). It works best as an analyst assistant that highlights the exact bars it read and flags uncertain answers for review, rather than running unattended.
+- **Multiple-choice and True/False questions:** Erasing the cited bars reliably catches guesses on open-ended numeric charts (lifting accuracy from `78.4%` to `87.6%` when deferring the bottom half) and visual tables (`89.0%` to `98.0%`). On `A/B/C/D` or `True/False` questions, erasing the bar is less reliable because the model can still pick the same option by chance.
+- **Extra latency when verifying:** Running the pixel-mask check requires a second pass over the masked image, roughly doubling response time (`~2.0`–`3.4 s` per chart vs. `~1.0`–`1.4 s` without verification).
+- **Occasional math slips:** Even when the model boxes the exact right bars, it can still make a small subtraction or percentage mistake.

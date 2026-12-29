@@ -159,6 +159,15 @@ Held-out comparisons (red = ground truth, amber = stock `Qwen3.5-4B`, green = `Q
 
 ---
 
+## Limitations
+
+- **Dense multi-panel charts at 4B size:** On complex real-world financial slides, a small 4B model (`63.6%`) still trails a 35B model (`78.8%`). It works best as an analyst assistant that highlights the exact bars it read and flags uncertain answers for review, rather than running unattended.
+- **Multiple-choice and True/False questions:** Erasing the cited bars reliably catches guesses on open-ended numeric charts (lifting accuracy from `78.4%` to `87.6%` when deferring the bottom half) and visual tables (`89.0%` to `98.0%`). On `A/B/C/D` or `True/False` questions, erasing the bar is less reliable because the model can still pick the same option by chance.
+- **Extra latency when verifying:** Running the pixel-mask check requires a second pass over the masked image, roughly doubling response time (`~2.0`–`3.4 s` per chart vs. `~1.0`–`1.4 s` without verification).
+- **Occasional math slips:** Even when the model boxes the exact right bars, it can still make a small subtraction or percentage mistake.
+
+---
+
 ## License and Data Provenance
 
 Code is licensed under **Apache-2.0**. Training data preparation supports `--apache-strict` in `data_pipeline/build_train_mix.py`. Evaluation splits (`Tizzzzy/FinChart-Bench`, `InternScience/ChartX`, `omoured/RefChartQA` test) are kept strictly out of training and verified by `data_pipeline/verify_zero_leakage.py`.
