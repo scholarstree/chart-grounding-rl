@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software or model adapter in your research, please cite it as below."
+title: "Chart Grounding RL: Verifiable Financial Chart Reading with Reinforcement Learning and Pixel-Mask Verification"
+authors:
+  - name: "Chart Grounding RL Contributors"
+year: 2026
+license: Apache-2.0
+repository-code: "https://github.com/scholarstree/chart-grounding-rl"
+url: "https://huggingface.co/mundasuto/qwen3.5-4b-chart-grounding-rl"

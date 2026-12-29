@@ -349,3 +349,16 @@ python3 evals/run_eval.py \
 - **Extra latency when verifying:** Running the pixel-mask check requires a second pass over the masked image, roughly doubling response time (`~2.0`–`3.4 s` per chart vs. `~1.0`–`1.4 s` without verification).
 - **Occasional math slips:** Even when the model boxes the exact right bars, it can still make a small subtraction or percentage mistake.
 - **Single-image input per query:** Training examples and `<grounding>` boxes (`[x0, y0, x1, y1]`) assume one chart or table image per prompt (no `image_id` index), and `evals/pixel_mask_probe.py` masks one image at a time. Cross-chart comparisons require querying each chart separately or combining them onto one canvas.
+
+---
+
+## 13. Citation
+
+```bibtex
+@misc{chartgroundingrl2026,
+  title  = {Chart Grounding RL: Verifiable Financial Chart Reading with Reinforcement Learning and Pixel-Mask Verification},
+  author = {Chart Grounding RL Contributors},
+  year   = {2026},
+  url    = {https://github.com/scholarstree/chart-grounding-rl}
+}
+```

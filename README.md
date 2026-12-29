@@ -195,3 +195,18 @@ For full methodology, exact flagging equations, per-split deferral curves, and t
 Builds on findings from *ChartAgent & FinChart-Bench* (`arXiv:2510.04514`, ACL 2026), *Financial VLM Confidence Calibration* (`arXiv:2608.06532`, ACM ICAIF 2026), *Think with Structured Grounding* (`arXiv:2608.22429`), and *ViEBench* (EMNLP Findings 2026).
 
 Code is released under **[Apache-2.0](LICENSE)**. Held-out evaluation sets (`FinChart-Bench`, `ChartX`, `RefChartQA` test) are strictly excluded from training and verified for zero overlap via SHA-256 and 256-bit perceptual hashing.
+
+---
+
+## 📝 Citation
+
+If you use this code, evaluation setup, or adapter in your research, please cite:
+
+```bibtex
+@misc{chartgroundingrl2026,
+  title  = {Chart Grounding RL: Verifiable Financial Chart Reading with Reinforcement Learning and Pixel-Mask Verification},
+  author = {Chart Grounding RL Contributors},
+  year   = {2026},
+  url    = {https://github.com/scholarstree/chart-grounding-rl}
+}
+```

@@ -126,3 +126,16 @@ For the CPU pixel-mask verification wrapper (`evals/pixel_mask_probe.py`), evalu
 - **Extra latency when verifying:** Running the optional pixel-mask check requires a second pass over the masked image (`~2×` inference time).
 - **Occasional math slips:** Even when the model boxes the right bars, it can occasionally make a subtraction or percentage error.
 - **Single-image input per query:** `<grounding>` boxes (`[x0, y0, x1, y1]`) have no `image_id` index and were trained on one image per prompt; compare multiple charts by querying each image separately or stitching them onto one canvas.
+
+---
+
+## 📝 Citation
+
+```bibtex
+@misc{chartgroundingrl2026,
+  title  = {Chart Grounding RL: Verifiable Financial Chart Reading with Reinforcement Learning and Pixel-Mask Verification},
+  author = {Chart Grounding RL Contributors},
+  year   = {2026},
+  url    = {https://github.com/scholarstree/chart-grounding-rl}
+}
+```
