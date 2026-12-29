@@ -13,20 +13,20 @@
           <!-- Stage 1 (x=32, w=324) -->
           <g transform="translate(32, 32)">
             <rect x="0" y="0" width="324" height="284" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.25" />
-            <text x="20" y="30" font-size="12" class="mono" font-weight="600" fill="#EA580C">STAGE 1 · COLD-START SFT</text>
-            <text x="20" y="54" font-size="14" font-weight="600" fill="#0F172A">400 Structured Traces (3 epochs)</text>
+            <text x="20" y="30" font-size="11.5" class="mono" font-weight="600" fill="#EA580C">STAGE 1 · SUPERVISED WARM-UP</text>
+            <text x="20" y="54" font-size="14" font-weight="600" fill="#0F172A">400 Boxed Examples (3 passes)</text>
 
             <rect x="18" y="74" width="288" height="38" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-            <text x="32" y="97" font-size="12" fill="#334155">220 RefChartQA (verified CoT)</text>
+            <text x="32" y="97" font-size="12" fill="#334155">220 real charts (step-by-step math)</text>
 
             <rect x="18" y="122" width="288" height="38" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-            <text x="32" y="145" font-size="12" fill="#334155">120 Dual-Axis &amp; Waterfall Twins</text>
+            <text x="32" y="145" font-size="12" fill="#334155">120 dual-axis &amp; waterfall pairs</text>
 
             <rect x="18" y="170" width="288" height="38" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-            <text x="32" y="193" font-size="12" fill="#334155">60 Table Replay (30 Doc + 30 Synth)</text>
+            <text x="32" y="193" font-size="12" fill="#334155">60 visual tables (avoid forgetting)</text>
 
             <rect x="18" y="224" width="288" height="40" rx="8" fill="#FFF7ED" stroke="#F97316" stroke-width="1.5" />
-            <text x="162" y="248" text-anchor="middle" font-size="12" font-weight="600" fill="#9A3412">G+A+: 0.75% → 39.25%</text>
+            <text x="162" y="248" text-anchor="middle" font-size="12" font-weight="600" fill="#9A3412">Right box + answer: 0.75% → 39.25%</text>
           </g>
 
           <line x1="356" y1="174" x2="394" y2="174" stroke="#EA580C" stroke-width="1.75" marker-end="url(#arr2-o)" />
@@ -34,44 +34,44 @@
           <!-- Stage 2 (x=398, w=324) -->
           <g transform="translate(398, 32)">
             <rect x="0" y="0" width="324" height="284" rx="14" fill="#F8FAFC" stroke="#F97316" stroke-width="1.75" />
-            <text x="20" y="30" font-size="12" class="mono" font-weight="600" fill="#EA580C">STAGE 2 · PERCEPTUAL GRPO</text>
-            <text x="20" y="54" font-size="14" font-weight="600" fill="#0F172A">2,000 Prompts (150 steps · G=4)</text>
+            <text x="20" y="30" font-size="11.5" class="mono" font-weight="600" fill="#EA580C">STAGE 2 · REINFORCEMENT LEARNING</text>
+            <text x="20" y="54" font-size="14" font-weight="600" fill="#0F172A">2,000 Charts (150 steps · 4 tries)</text>
 
             <rect x="18" y="74" width="288" height="38" rx="8" fill="#FFF7ED" stroke="#FDBA74" />
-            <text x="32" y="97" font-size="12" class="mono" fill="#9A3412">0.40 · R_spatial (Hungarian IoU)</text>
+            <text x="32" y="97" font-size="12" fill="#9A3412">0.40 · Box overlap with true bar</text>
 
             <rect x="18" y="122" width="288" height="38" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-            <text x="32" y="145" font-size="12" class="mono" fill="#334155">1.00 · R_acc (1% / 5% numeric)</text>
+            <text x="32" y="145" font-size="12" fill="#334155">1.00 · Answer accuracy (1% / 5% tol)</text>
 
             <rect x="18" y="170" width="288" height="38" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-            <text x="32" y="193" font-size="12" class="mono" fill="#334155">0.25 · R_fmt_len (&lt;120 tokens)</text>
+            <text x="32" y="193" font-size="12" fill="#334155">0.25 · Valid format &amp; short reasoning</text>
 
             <rect x="18" y="224" width="288" height="40" rx="8" fill="#FFF7ED" stroke="#F97316" stroke-width="1.5" />
-            <text x="162" y="248" text-anchor="middle" font-size="12" font-weight="600" fill="#9A3412">G+A+: 41.0% · Tables: 89.5%</text>
+            <text x="162" y="248" text-anchor="middle" font-size="12" font-weight="600" fill="#9A3412">Verified: 41.25% · Tables: 89.0%</text>
           </g>
 
           <line x1="722" y1="174" x2="760" y2="174" stroke="#64748B" stroke-width="1.75" marker-end="url(#arr2)" />
 
-          <!-- Inference Gate (x=764, w=324) -->
+          <!-- Inference Check (x=764, w=324) -->
           <g transform="translate(764, 32)">
             <rect x="0" y="0" width="324" height="284" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.25" />
-            <text x="20" y="30" font-size="12" class="mono" font-weight="600" fill="#475569">INFERENCE · PIXEL-MASK GATE</text>
-            <text x="20" y="54" font-size="14" font-weight="600" fill="#0F172A">Counterfactual Pixel-Mask Check</text>
+            <text x="20" y="30" font-size="11.5" class="mono" font-weight="600" fill="#475569">INFERENCE · PIXEL-MASK CHECK</text>
+            <text x="20" y="54" font-size="14" font-weight="600" fill="#0F172A">Verify Model Read the Pixels</text>
 
             <rect x="18" y="74" width="288" height="46" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-            <text x="32" y="94" font-size="12" fill="#334155">1. Erase cited &lt;grounding&gt; boxes</text>
-            <text x="32" y="112" font-size="12" class="mono" fill="#64748B">(+ CPU ink-cluster label mask)</text>
+            <text x="32" y="94" font-size="12" fill="#334155">1. Erase cited bars &amp; nearby numbers</text>
+            <text x="32" y="112" font-size="11.5" fill="#64748B">(ink-cluster mask, ~10 ms CPU)</text>
 
             <rect x="18" y="130" width="288" height="38" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-            <text x="32" y="153" font-size="12" fill="#334155">2. Re-query model on I_masked</text>
+            <text x="32" y="153" font-size="12" fill="#334155">2. Ask the same question again</text>
 
             <rect x="18" y="178" width="138" height="36" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.25" />
-            <text x="87" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="#065F46">AUTO_ACCEPT</text>
+            <text x="87" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="#065F46">Auto-Accept</text>
 
             <rect x="168" y="178" width="138" height="36" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.25" />
-            <text x="237" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="#991B1B">DEFER</text>
+            <text x="237" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="#991B1B">Ask Human</text>
 
             <rect x="18" y="224" width="288" height="40" rx="8" fill="#F1F5F9" stroke="#CBD5E1" />
-            <text x="162" y="248" text-anchor="middle" font-size="12" class="mono" fill="#0F172A">ConfErr: 97.1% → 45.8%</text>
+            <text x="162" y="248" text-anchor="middle" font-size="12" font-weight="600" fill="#0F172A">Confident errors: 97.1% → 45.8%</text>
           </g>
         </svg>
