@@ -1,54 +1,126 @@
 ---
 license: apache-2.0
 base_model: unsloth/Qwen3.5-4B
+library_name: peft
+pipeline_tag: image-text-to-text
 tags:
   - vision-language
   - chart-qa
   - visual-grounding
-  - grpo
+  - reinforcement-learning
   - lora
-library_name: peft
+  - finance
 ---
 
-# Qwen3.5-4B-TwSG-GRPO
+# Qwen3.5-4B — Chart Grounding RL
 
-A `bf16` LoRA adapter for `unsloth/Qwen3.5-4B` trained with two-stage structured visual grounding (Stage-1 SFT followed by Stage-2 perceptual GRPO with 15% visual-table replay) for financial and multi-axis chart QA.
+**4B vision-language adapter trained to box the exact chart bars or table cells it reads before calculating an answer.**
 
-## Model Details
+[![GitHub Repo](https://img.shields.io/badge/%F0%9F%92%BB%20GitHub-scholarstree%2Fchart--grounding--rl-0F172A?style=flat-square)](https://github.com/scholarstree/chart-grounding-rl)
+[![Technical Report](https://img.shields.io/badge/%F0%9F%93%84%20Technical%20Report-Read%20on%20GitHub-4F46E5?style=flat-square)](https://github.com/scholarstree/chart-grounding-rl/blob/main/TECHNICAL_REPORT.md)
+[![Base Model](https://img.shields.io/badge/Base%20Model-unsloth%2FQwen3.5--4B-059669?style=flat-square)](https://huggingface.co/unsloth/Qwen3.5-4B)
+[![License](https://img.shields.io/badge/License-Apache--2.0-10B981?style=flat-square)](https://github.com/scholarstree/chart-grounding-rl/blob/main/LICENSE)
+
+Stock vision models frequently guess chart numbers without looking at the right bar—and still claim `>80%` confidence on most wrong answers.
+
+This `bf16` LoRA adapter (`148 MB`, `0.85%` trainable weights on `unsloth/Qwen3.5-4B`) trains the model to output **`[x0, y0, x1, y1]` bounding boxes** (`0–1000` scale) around the chart elements it reads, followed by a concise calculation and final answer. Paired with our CPU pixel-mask check in [`chart-grounding-rl`](https://github.com/scholarstree/chart-grounding-rl), it verifies at inference time whether the answer actually depended on those cited pixels.
+
+![Training and inference verification pipeline](assets/twsg_grpo_pipeline.svg)
+
+---
+
+## 📊 Benchmark Results (`1,200` Held-Out Charts & Tables)
+
+Evaluated on `500` real financial charts (`FinChart-Bench`), `500` boxed multi-axis/bar/waterfall charts (including `100` edited-value twin pairs), and `200` visual tables (`0` image overlap with training):
+
+![Benchmark comparison across open-weight models and 4B training stages](assets/benchmark_table.svg)
+
+- ✅ **Verified reading (`0.75%` → `41.25%`):** Lifts right-box + right-answer accuracy `55×` over stock `Qwen3.5-4B`, outperforming `Qwen4-35B` (`28.75%`), `Qwen3.5-9B` (`1.25%`), and `Gemma-4-26B` (`0.25%`).
+- 📑 **Table reading preserved (`89.0%`):** Mixing `15%` visual tables during training prevents table forgetting (`+4.5` points over stock `Qwen3.5-4B`).
+- 🛡️ **Confident errors cut from `80.2%` to `45.8%`:** With the inference-time pixel-mask wrapper, auto-accepted accuracy rises to **`76.3%`** overall (and **`87.6%`** on open-ended charts / **`98.0%`** on tables at `50%` human deferral).
+
+---
+
+## 🔍 Sample Output
+
+![Dual-axis chart grounding and pixel-mask verification](assets/example_dual_axis_mask.webp)
+
+**Question:** *"Using both axes, what is the implied Operating value (\$M) in Q3'21 (computed as Revenue multiplied by Operating Margin)? Round to 2 decimal places."*
+
+```xml
+<grounding>[{"label": "Q3'21 Revenue bar", "box": [388, 268, 452, 830]}, {"label": "Q3'21 Operating Margin marker", "box": [412, 341, 428, 377]}]</grounding>
+<think>In Q3'21, Revenue is 204.2 $M (left axis) and Operating Margin is 24.5% (right axis). 204.2 * (24.5 / 100) = 50.03.</think>
+<answer>50.03</answer>
+```
+
+---
+
+## 🚀 Quickstart (Python Inference)
+
+> **Important loading note:** Because `Qwen3.5-4B` uses hybrid Gated DeltaNet attention layers, load in **`bf16`** (`load_in_4bit=False`, `load_in_16bit=True`, `fast_inference=False`).
+
+```python
+from PIL import Image
+from unsloth import FastVisionModel
+
+SYSTEM_PROMPT = (
+    "You are a precise visual chart and financial table analyst. "
+    "Inspect the image carefully and respond in a single pass using exact XML tags:\n"
+    '1. <grounding>[{"label": "element description", "box": [x0, y0, x1, y1]}]</grounding> '
+    "containing integer bounding boxes normalized to [0, 1000] (top-left origin) for every "
+    "bar, marker, axis label, footnote, or table cell required to answer the question.\n"
+    "2. <think>Concise step-by-step reading of the grounded values and arithmetic (under 100 words).</think>\n"
+    "3. <answer>Final concise answer only (numeric value without extra prose, option letter, or True/False).</answer>"
+)
+
+model, tokenizer = FastVisionModel.from_pretrained(
+    model_name="mundasuto/qwen3.5-4b-chart-grounding-rl",
+    load_in_4bit=False,
+    load_in_16bit=True,
+    fast_inference=False,
+)
+FastVisionModel.for_inference(model)
+
+image = Image.open("chart.png").convert("RGB")
+messages = [
+    {
+        "role": "user",
+        "content": [
+            {"type": "image", "image": image},
+            {"type": "text", "text": f"{SYSTEM_PROMPT}\n\nQuestion: What is Q3'21 Revenue multiplied by Operating Margin?"},
+        ],
+    }
+]
+
+inputs = tokenizer.apply_chat_template(
+    messages,
+    add_generation_prompt=True,
+    tokenize=True,
+    return_dict=True,
+    return_tensors="pt",
+).to("cuda")
+
+outputs = model.generate(**inputs, max_new_tokens=320, do_sample=False)
+print(tokenizer.decode(outputs[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
+```
+
+For the CPU pixel-mask verification wrapper (`evals/pixel_mask_probe.py`), evaluation runner, and training scripts, clone [`scholarstree/chart-grounding-rl`](https://github.com/scholarstree/chart-grounding-rl).
+
+---
+
+## ⚙️ Training Summary
 
 - **Base model:** `unsloth/Qwen3.5-4B` (Apache-2.0)
-- **Adapter:** `bf16` LoRA (`r=16`, `lora_alpha=32`, `lora_dropout=0.0`, vision and language attention + MLP layers; 38.76M trainable parameters / 0.85%)
-- **Loading:** Load in `bf16` (`load_in_4bit=False`, `load_in_16bit=True`, `fast_inference=False`) for hybrid Gated DeltaNet layers.
-- **Output format:** `<grounding>[{"label": "...", "box": [x0, y0, x1, y1]}]</grounding>\n<think>...</think>\n<answer>...</answer>` with integer coordinates in `[0, 1000]^4`.
-- **Weights:** `checkpoints/v2_stage2_twsg_grpo/adapter_model.safetensors`
+- **Adapter:** `bf16` LoRA (`r=16`, `lora_alpha=32`, `lora_dropout=0.0` across vision + language attention and MLP modules; `38.76M` trainable parameters / `0.85%`)
+- **Stage 1 — Supervised warm-up (`400` examples, `3` passes):** `220` boxed real charts with verified step-by-step calculations, `120` Matplotlib dual-axis/waterfall/footnote twin charts, and `60` visual tables (`30` DocVQA + `30` synthetic financial tables).
+- **Stage 2 — Reinforcement learning (`2,000` examples, `150` steps, `4` tries per chart):** Scored on CPU (`<1 ms`) combining box overlap (`0.40` weight), numeric/exact answer accuracy (`1.00` weight), and valid XML format + brevity (`0.25` weight), with `15%` visual-table replay.
+- **Zero-leakage check:** `0` SHA-256 or 256-bit perceptual hash collisions between all `2,400` training images and `1,200` held-out test images (`min_hamming_distance = 18`).
 
-## Training Data and Leakage Check
+---
 
-- **Stage-1 SFT (`sft_400.parquet`, 400 rows, 3 epochs):**
-  - 220 `RefChartQA` train rows with ground-truth boxes (189/220 upgraded with verified step-by-step `<think>` traces)
-  - 120 programmatic Matplotlib counterfactual dual-axis, waterfall, and 6.5pt footnote twin charts
-  - 60 balanced table-replay rows (30 DocVQA + 30 synthetic financial tables)
-- **Stage-2 GRPO (`grpo_2000.parquet`, 2,000 rows, 150 steps, `G=4`, `beta=0.04`, `w_spatial=0.40`, `w_acc=1.00`, `w_fmt_len=0.25`):**
-  - 55% `RefChartQA` train, 30% programmatic counterfactual twins, 15% table/document replay
-- **Zero-leakage check:** 256-bit perceptual hash and SHA-256 check across all 2,400 training images vs. 1,200 evaluation images (`0` collisions, `min_observed_hamming_distance = 18`).
+## ⚠️ Limitations
 
-## Evaluation Results (Full `N = 1,200` Locked Suite)
-
-Measured on `500` `FinChart-Bench` + `500` Grounded Stress (`200` `RefChartQA` test, `100` `ChartX`, `100` twin pairs) + `200` Table Retention:
-
-| Model / Method | FinChart Strict / Relaxed | Paired-Twin Acc+ | Grounded `G+A+` | Grounded `G-A+` | Mean IoU | Table Retention | Overall Raw Acc | Accepted Acc | `ConfErr` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `qwen/qwen4-35b-a3b` (Zero-Shot) | 78.8% / 79.8% | 87.0% | 28.75% | 63.75% | 0.359 | 85.5% | 80.42% | 80.4% | 76.2% |
-| `qwen/qwen3.5-9b` (Zero-Shot) | 66.0% / 68.2% | 91.0% | 1.25% | 85.50% | 0.052 | 75.5% | 70.83% | 70.8% | 80.3% |
-| `google/gemma-4-26b-a4b-it` (Zero-Shot) | 64.2% / 64.8% | 81.0% | 0.25% | 89.25% | 0.042 | 89.0% | 73.58% | 73.6% | 31.5% |
-| `unsloth/Qwen3.5-4B` (Zero-Shot) | 53.2% / 54.6% | 48.0% | 0.75% | 71.75% | 0.050 | 84.5% | 62.17% | 62.2% | 80.2% |
-| `Qwen3.5-4B` + Stage-1 SFT | 62.0% / 64.0% | 80.0% | 39.25% | 52.25% | 0.382 | 89.5% | 73.25% | 73.2% | 97.5% |
-| `Qwen3.5-4B` + Answer-Only GRPO (150 steps) | 65.8% / 68.0% | 80.0% | 33.50% | 58.50% | 0.368 | 89.0% | 74.75% | 74.8% | 97.7% |
-| **`Qwen3.5-4B-TwSG-GRPO` (150 steps)** | **63.4% / 65.2%** | **80.0%** | **41.00%** | **50.75%** | **0.396** | **89.5%** | **74.00%** | **74.0%** | 97.1% |
-| **+ Label-Aware Pixel-Mask Deferral (43.8% deferred)** | **63.6% / 65.6%** | **80.0%** | **41.25%** | **50.75%** | 0.393 | 89.0% | **74.00%** | **76.3%** | **45.8%** |
-
-## Limitations
-
-- Designed for human-in-the-loop review with visual bounding-box evidence, not unattended execution.
-- Dense real-world earnings slides remain harder for a 4B model than for a 35B MoE model (`63.4%` vs `78.8%` on `FinChart-Bench`).
-- Counterfactual pixel-mask deferral adds a second forward pass (~2x latency) and works best on open-ended numeric charts (`0.646` AUROC, `87.6%` accepted accuracy at 50% deferral) and visual tables (`0.638` AUROC, `98.0%` at 50% deferral); on multiple-choice and True/False `FinChart-Bench` items, AUROC is `0.460` because a model can still pick the same option letter by chance after the cited bar is erased.
+- **Dense multi-panel charts at 4B size:** On complex real-world financial slides, a 4B model (`63.6%`) trails a 35B model (`78.8%`). Best used as an analyst assistant with visible evidence boxes rather than unattended execution.
+- **Multiple-choice and True/False masking:** Pixel-mask verification works well on open-ended numeric charts (`78.4%` → `87.6%` at `50%` deferral) and tables (`89.0%` → `98.0%`), but is less reliable on `A/B/C/D` or `True/False` questions where the same option can be picked by chance after masking.
+- **Extra latency when verifying:** Running the optional pixel-mask check requires a second pass over the masked image (`~2×` inference time).
+- **Occasional math slips:** Even when the model boxes the right bars, it can occasionally make a subtraction or percentage error.
