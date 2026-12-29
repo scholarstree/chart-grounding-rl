@@ -4,6 +4,8 @@ Structured visual grounding and counterfactual pixel-mask calibration for financ
 
 This repository trains a 4B open-weight vision-language model (`unsloth/Qwen3.5-4B`) to output `[0, 1000]^4` bounding boxes for the chart elements it reads before writing a short calculation and final answer. At inference time, a deterministic CPU pixel mask erases the cited bars and attached ink-cluster labels to verify whether the prediction depends on those pixels.
 
+For the complete plain-language walkthrough—including data hygiene, reward math, pixel-mask logprob flagging rules, split-level risk-coverage curves, and engineering post-mortem—see [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md).
+
 ![Two-stage TwSG-GRPO training and counterfactual pixel-mask pipeline](docs/assets/twsg_grpo_pipeline.svg)
 
 ---
