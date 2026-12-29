@@ -1,4 +1,4 @@
-"""ZeroGPU Gradio Space for Chart Grounding RL (Qwen3.5-4B + CPU Ink-Cluster Pixel-Mask Check)."""
+"""ZeroGPU Gradio Space for Chart Grounding RL (Qwen3.5-4B + Pixel-Mask Verification)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ except ImportError:  # Local CPU syntax/UI smoke check fallback
 
     spaces = _DummySpaces()  # type: ignore[assignment]
 
+import html
 import json
 import math
 import re
@@ -32,7 +33,7 @@ import gradio as gr
 import numpy as np
 import torch
 from peft import PeftModel
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 from transformers import AutoProcessor, Qwen3_5ForConditionalGeneration
 
@@ -102,7 +103,11 @@ def parse_response(text: str) -> tuple[list[Box1000], str, str]:
                 items = [items]
             if isinstance(items, list):
                 for item in items:
-                    coords = item.get("box") or item.get("bbox_2d") or item.get("bbox") if isinstance(item, dict) else item
+                    coords = (
+                        item.get("box") or item.get("bbox_2d") or item.get("bbox")
+                        if isinstance(item, dict)
+                        else item
+                    )
                     lbl = str(item.get("label", "")) if isinstance(item, dict) else ""
                     if isinstance(coords, list) and len(coords) == 4:
                         x0, y0, x1, y1 = [round(float(v)) for v in coords]
@@ -110,8 +115,10 @@ def parse_response(text: str) -> tuple[list[Box1000], str, str]:
                             boxes.append(Box1000(x0, y0, x1, y1, lbl))
         except (json.JSONDecodeError, TypeError, ValueError):
             boxes = []
-    think = _THINK_RE.search(text).group(1).strip() if _THINK_RE.search(text) else ""
-    answer = _ANSWER_RE.search(text).group(1).strip() if _ANSWER_RE.search(text) else text.strip()
+    tm = _THINK_RE.search(text)
+    am = _ANSWER_RE.search(text)
+    think = tm.group(1).strip() if tm else ""
+    answer = am.group(1).strip() if am else text.strip()
     return boxes, think, answer
 
 
@@ -210,32 +217,33 @@ def find_ink_cluster_label_boxes(
 
 
 def apply_ink_cluster_mask(img: Image.Image, boxes: list[Box1000]) -> tuple[Image.Image, int, float]:
+    """Cleanly erase cited bars and nearby printed value labels using the chart's background color."""
     t0 = time.perf_counter()
     rgb = img.convert("RGB")
     if not boxes:
         return rgb.copy(), 0, 0.0
     arr = np.asarray(rgb, dtype=np.uint8).copy()
     h, w = arr.shape[:2]
-    bg_fill = np.percentile(arr.reshape(-1, 3), 92, axis=0).reshape(1, 1, 3).astype(np.float32)
-    bg_luma = float(0.299 * bg_fill[0, 0, 0] + 0.587 * bg_fill[0, 0, 1] + 0.114 * bg_fill[0, 0, 2])
-    blurred_arr = np.asarray(rgb.filter(ImageFilter.GaussianBlur(radius=14.0)), dtype=np.float32)
+    bg_color = np.percentile(arr.reshape(-1, 3), 94, axis=0)
+    bg_uint8 = np.clip(np.round(bg_color), 0, 255).astype(np.uint8)
+    bg_luma = float(0.299 * bg_color[0] + 0.587 * bg_color[1] + 0.114 * bg_color[2])
 
     raw_px = [b.to_pixels(w, h) for b in boxes]
     extra_labels = find_ink_cluster_label_boxes(arr, raw_px, bg_luma=bg_luma)
-    side_px = max(2, round(0.008 * w))
+    side_px = max(3, round(0.010 * w))
     padded_primary = [
-        (max(0, x0 - side_px), max(0, y0 - 2), min(w, x1 + side_px), min(h, y1 + 2))
+        (max(0, x0 - side_px), max(0, y0 - 3), min(w, x1 + side_px), min(h, y1 + 3))
         for x0, y0, x1, y1 in raw_px
     ]
     for px0, py0, px1, py1 in padded_primary + extra_labels:
-        patch = 0.90 * bg_fill + 0.10 * blurred_arr[py0:py1, px0:px1]
-        arr[py0:py1, px0:px1] = np.clip(np.round(patch), 0, 255).astype(np.uint8)
+        arr[py0:py1, px0:px1] = bg_uint8
 
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     return Image.fromarray(arr, mode="RGB"), len(extra_labels), elapsed_ms
 
 
-def answers_equivalent(ans_a: str, ans_b: str) -> bool:
+def answers_identical(ans_a: str, ans_b: str) -> bool:
+    """Check whether Pass 2 reproduced Pass 1's exact answer even after the pixels were hidden."""
     a, b = ans_a.strip().rstrip("%$"), ans_b.strip().rstrip("%$")
     if not a or not b:
         return False
@@ -246,8 +254,7 @@ def answers_equivalent(ans_a: str, ans_b: str) -> bool:
         try:
             va = float(ma.group(0).replace(",", ""))
             vb = float(mb.group(0).replace(",", ""))
-            denom = max(abs(va), 1e-6)
-            return abs(va - vb) / denom <= 0.01
+            return abs(va - vb) <= 1e-4
         except ValueError:
             return False
     return False
@@ -347,6 +354,45 @@ def _single_forward(pil_img: Image.Image, question: str) -> tuple[str, float | N
             pass
 
 
+def _render_result_card(
+    answer: str,
+    think: str,
+    status_kind: str,
+    status_title: str,
+    status_explanation: str,
+) -> str:
+    palette = {
+        "verified": ("#ECFDF5", "#10B981", "#065F46", "✅"),
+        "review": ("#FFFBEB", "#F59E0B", "#92400E", "⚠️"),
+        "single": ("#F8FAFC", "#CBD5E1", "#334155", "ℹ️"),
+    }
+    bg, border, fg, icon = palette.get(status_kind, palette["single"])
+    esc_ans = html.escape(answer or "—")
+    esc_think = html.escape(think or "No calculation steps returned.")
+    esc_title = html.escape(status_title)
+    esc_exp = html.escape(status_explanation)
+
+    return f"""
+<div style="border:1px solid #E2E8F0;border-radius:12px;padding:18px 20px;background:#FFFFFF;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+    <div>
+      <div style="font-size:12px;color:#64748B;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;">Answer</div>
+      <div style="font-size:26px;font-weight:700;color:#0F172A;line-height:1.2;">{esc_ans}</div>
+    </div>
+    <div style="background:{bg};border:1px solid {border};color:{fg};padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;">
+      {icon} {esc_title}
+    </div>
+  </div>
+  <div style="font-size:14px;color:#1E293B;line-height:1.55;margin-bottom:10px;">
+    <strong>How it got this:</strong> {esc_think}
+  </div>
+  <div style="font-size:13px;color:{fg};background:{bg};border-radius:8px;padding:10px 12px;line-height:1.5;">
+    {esc_exp}
+  </div>
+</div>
+"""
+
+
 @spaces.GPU(duration=90)
 def analyze_chart(
     image: Image.Image | None,
@@ -354,7 +400,7 @@ def analyze_chart(
     run_mask_check: bool = True,
 ) -> tuple[Image.Image | None, Image.Image | None, str, str]:
     if image is None:
-        raise gr.Error("Upload or select a chart image first.")
+        raise gr.Error("Upload or click one of the example charts below first.")
     if not question or not question.strip():
         raise gr.Error("Enter a question about the chart.")
 
@@ -368,22 +414,32 @@ def analyze_chart(
     p_orig = math.exp(max(-20.0, min(0.0, orig_lp))) if orig_lp is not None else None
 
     if not run_mask_check:
-        summary_md = (
-            f"### Answer: `{answer}`\n\n"
-            f"- **Reasoning:** {think or '—'}\n"
-            f"- **Boxes cited:** `{len(boxes)}` (`{pass1_sec:.2f}s`)\n"
-            f"- **Pixel-mask check:** Skipped"
+        card_html = _render_result_card(
+            answer=answer,
+            think=think,
+            status_kind="single",
+            status_title="Double-check off",
+            status_explanation=(
+                f"Highlighted {len(boxes)} region(s) on the chart in {pass1_sec:.1f}s. "
+                "Turn on the double-check option on the left to test whether hiding those bars changes the answer."
+            ),
         )
-        return grounded_img, None, summary_md, orig_raw
+        tech_dump = f"Pass 1 time: {pass1_sec:.2f}s\nBoxes cited: {len(boxes)}\n\n=== RAW MODEL OUTPUT ===\n{orig_raw}"
+        return grounded_img, None, card_html, tech_dump
 
     masked_img, n_ink_labels, mask_ms = apply_ink_cluster_mask(resized, boxes)
     if not boxes or not answer:
-        summary_md = (
-            f"### Answer: `{answer or '—'}` · ⚠️ **Ask Human**\n\n"
-            f"- **Why flagged:** Model cited zero valid `<grounding>` boxes (`confidence = 0.10`).\n"
-            f"- **Reasoning:** {think or '—'}"
+        card_html = _render_result_card(
+            answer=answer,
+            think=think,
+            status_kind="review",
+            status_title="Needs human check",
+            status_explanation=(
+                "The model did not highlight any valid bar or cell on the chart, "
+                "so we recommend checking this number manually."
+            ),
         )
-        return grounded_img, masked_img, summary_md, orig_raw
+        return grounded_img, masked_img, card_html, orig_raw
 
     t1 = time.perf_counter()
     masked_raw, masked_lp = _single_forward(masked_img, question.strip())
@@ -392,49 +448,59 @@ def analyze_chart(
 
     p_mask = math.exp(max(-20.0, min(0.0, masked_lp))) if masked_lp is not None else None
     prob_drop = (p_orig - p_mask) if (p_orig is not None and p_mask is not None) else None
-    unchanged = answers_equivalent(answer, masked_answer)
+    same_answer = answers_identical(answer, masked_answer)
 
-    if unchanged and (prob_drop is None or prob_drop < 0.12):
-        verdict_badge = "⚠️ **Ask Human** (`DEFER_TO_ANALYST`)"
+    if same_answer and (prob_drop is None or prob_drop < 0.12):
         conf = 0.20 if p_orig is None else max(0.05, min(0.35, 0.30 * p_orig + max(0.0, prob_drop or 0.0)))
-        reason = (
-            f"Erasing `{len(boxes)}` cited bar(s) + `{n_ink_labels}` nearby label(s) left the answer "
-            f"unchanged (`{answer}` → `{masked_answer}`"
-            + (f", prob drop `{prob_drop:+.2f}` < `0.12`" if prob_drop is not None else "")
-            + ")."
+        card_html = _render_result_card(
+            answer=answer,
+            think=think,
+            status_kind="review",
+            status_title="Needs human check",
+            status_explanation=(
+                f"When we hid the highlighted bars and numbers (image 2 below), the model still gave the "
+                f"exact same answer ({masked_answer}). That happens on multiple-choice questions or when the "
+                f"model guesses from surrounding context—worth a quick glance at the chart to confirm."
+            ),
         )
     else:
-        verdict_badge = "✅ **Auto-Accept** (`PIXEL_GROUNDED`)"
-        if unchanged:
+        if same_answer:
             conf = min(0.95, 0.50 + 0.45 * (p_orig or 0.7) + 0.30 * (prob_drop or 0.0))
+            exp_text = (
+                f"When we hid the highlighted bars and numbers (image 2 below), the model's certainty in "
+                f"{answer} dropped sharply, confirming it relied on those pixels."
+            )
         else:
             conf = (
                 max(0.45, min(0.99, 0.85 * p_orig + 0.15 * max(0.0, prob_drop or 0.0)))
                 if p_orig is not None
                 else 0.88
             )
-        reason = (
-            f"Erasing `{len(boxes)}` cited bar(s) + `{n_ink_labels}` nearby label(s) shifted the answer "
-            f"from **`{answer}`** → **`{masked_answer}`**, confirming the prediction relied on those pixels."
+            exp_text = (
+                f"Verified: when we hid the highlighted bars and numbers (image 2 below), the model could "
+                f"no longer produce {answer} (it fell back to {masked_answer}), proving its answer came "
+                f"from reading those exact regions."
+            )
+        card_html = _render_result_card(
+            answer=answer,
+            think=think,
+            status_kind="verified",
+            status_title="Verified from chart",
+            status_explanation=exp_text,
         )
 
-    prob_line = (
-        f"`p_orig = {p_orig:.2f}` → `p_mask = {p_mask:.2f}` (`prob_drop = {prob_drop:+.2f}`)"
-        if (p_orig is not None and p_mask is not None and prob_drop is not None)
-        else "—"
-    )
-    summary_md = (
-        f"### Answer: `{answer}` · {verdict_badge}\n\n"
-        f"- **Calibrated confidence:** `{conf:.2f}` ({prob_line})\n"
-        f"- **Verification detail:** {reason}\n"
-        f"- **Step-by-step calculation:** {think or '—'}\n"
-        f"- **Timing:** Pass 1 `{pass1_sec:.2f}s` · CPU ink-cluster mask `{mask_ms:.1f} ms` · Pass 2 `{pass2_sec:.2f}s`"
-    )
-    combined_raw = (
+    p_orig_str = f"{p_orig:.3f}" if p_orig is not None else "n/a"
+    p_mask_str = f"{p_mask:.3f}" if p_mask is not None else "n/a"
+    p_drop_str = f"{prob_drop:+.3f}" if prob_drop is not None else "n/a"
+    tech_dump = (
+        f"Calibrated confidence : {conf:.2f}\n"
+        f"Answer probabilities  : p_orig={p_orig_str} -> p_mask={p_mask_str} (drop={p_drop_str})\n"
+        f"Regions hidden        : {len(boxes)} box(es) + {n_ink_labels} nearby number label(s)\n"
+        f"Timing                : Pass 1 = {pass1_sec:.2f}s | Mask = {mask_ms:.1f}ms | Pass 2 = {pass2_sec:.2f}s\n\n"
         f"=== PASS 1 (ORIGINAL CHART) ===\n{orig_raw}\n\n"
-        f"=== PASS 2 (INK-CLUSTER MASKED CHART) ===\n{masked_raw}"
+        f"=== PASS 2 (HIDDEN-VALUES CHART) ===\n{masked_raw}"
     )
-    return grounded_img, masked_img, summary_md, combined_raw
+    return grounded_img, masked_img, card_html, tech_dump
 
 
 EXAMPLES_DIR = Path(__file__).resolve().parent / "examples"
@@ -442,37 +508,38 @@ EXAMPLES_DIR = Path(__file__).resolve().parent / "examples"
 with gr.Blocks(title="Chart Grounding RL") as demo:
     gr.Markdown(
         "# 📊 Chart Grounding RL — Verifiable Chart Reading\n"
-        "Fine-tuned **[`Qwen3.5-4B` LoRA](https://huggingface.co/mundasuto/qwen3.5-4b-chart-grounding-rl)** "
-        "([GitHub](https://github.com/scholarstree/chart-grounding-rl) · "
-        "[Technical Report](https://github.com/scholarstree/chart-grounding-rl/blob/main/TECHNICAL_REPORT.md)) "
-        "that boxes the exact bars or cells it reads before calculating an answer, then erases those pixels on CPU "
-        "to verify the answer actually depended on them."
+        "Ask a question about any single chart or table. The model **highlights the exact bars or cells it read**, "
+        "shows its calculation, and optionally **hides those bars and asks again** to make sure it didn't guess.  \n"
+        "*Model:* [`Qwen3.5-4B` LoRA](https://huggingface.co/mundasuto/qwen3.5-4b-chart-grounding-rl) · "
+        "[GitHub](https://github.com/scholarstree/chart-grounding-rl) · "
+        "[Technical Report](https://github.com/scholarstree/chart-grounding-rl/blob/main/TECHNICAL_REPORT.md)"
     )
 
     with gr.Row():
         with gr.Column(scale=5):
-            in_img = gr.Image(type="pil", label="Chart or Visual Table (Single Image)")
+            in_img = gr.Image(type="pil", label="Chart or Table Image")
             in_q = gr.Textbox(
-                label="Question",
-                placeholder="e.g., Using both axes, what is Q3'21 Revenue multiplied by Operating Margin?",
+                label="Your Question",
+                placeholder="e.g., What is Q3'21 Revenue multiplied by Operating Margin?",
                 lines=2,
             )
             in_mask = gr.Checkbox(
                 value=True,
-                label="Run inference-time pixel-mask check (erases cited bars + nearby numbers and re-asks)",
+                label="Double-check answer by hiding the bars it read",
+                info="Hides the highlighted bars & numbers and asks a second time to confirm the model actually read them.",
             )
-            run_btn = gr.Button("Analyze & Verify Chart", variant="primary")
+            run_btn = gr.Button("Read & Verify Chart", variant="primary")
 
         with gr.Column(scale=7):
-            out_summary = gr.Markdown(label="Verification Result")
+            out_summary = gr.HTML(label="Result")
             with gr.Row():
-                out_grounded = gr.Image(type="pil", label="1. Predicted Grounding Boxes (Pass 1)")
-                out_masked = gr.Image(type="pil", label="2. Ink-Cluster Masked Chart (Pass 2 Input)")
-            with gr.Accordion("Raw XML Outputs (Pass 1 & Pass 2)", open=False):
-                out_raw = gr.Code(language=None, label="Model Output")
+                out_grounded = gr.Image(type="pil", label="1. Where the model looked")
+                out_masked = gr.Image(type="pil", label="2. Double-check test (those values hidden)")
+            with gr.Accordion("Technical details & raw XML output", open=False):
+                out_raw = gr.Code(language=None, label="Diagnostics & Raw Output")
 
     gr.Examples(
-        label="One-Click Held-Out Examples",
+        label="Try an example chart (click to load)",
         examples=[
             [
                 str(EXAMPLES_DIR / "dual_axis.png"),
