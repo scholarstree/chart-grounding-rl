@@ -2,7 +2,9 @@
 
 Structured visual grounding and counterfactual pixel-mask calibration for financial and multi-axis chart QA with `Qwen3.5-4B`.
 
-This repository trains a 4B open-weight vision-language model (`unsloth/Qwen3.5-4B`) to output `[0, 1000]^4` bounding boxes for the chart elements it reads before writing a short calculation and final answer. At inference time, a deterministic pixel mask erases the cited regions to check whether the prediction depends on those pixels.
+This repository trains a 4B open-weight vision-language model (`unsloth/Qwen3.5-4B`) to output `[0, 1000]^4` bounding boxes for the chart elements it reads before writing a short calculation and final answer. At inference time, a deterministic CPU pixel mask erases the cited bars and attached ink-cluster labels to verify whether the prediction depends on those pixels.
+
+![Two-stage TwSG-GRPO training and counterfactual pixel-mask pipeline](docs/assets/twsg_grpo_pipeline.svg)
 
 ---
 
@@ -81,12 +83,21 @@ python3 train/stage2_perceptual_grpo.py \
   --max-steps 150 \
   --output-dir checkpoints/v2_stage2_twsg_grpo
 
-# Full N=1,200 evaluation (with optional counterfactual pixel-mask deferral)
+# Full N=1,200 evaluation — Row 5 (TwSG-GRPO)
 python3 evals/run_eval.py \
   --model-path checkpoints/v2_stage2_twsg_grpo \
   --verbal-confidence-prompt \
   --batch-size 12
+
+# Full N=1,200 evaluation — Row 6 (with counterfactual pixel-mask deferral)
+python3 evals/run_eval.py \
+  --model-path checkpoints/v2_stage2_twsg_grpo \
+  --verbal-confidence-prompt \
+  --enable-pixel-mask-probe \
+  --batch-size 8
 ```
+
+> **Adapter weights:** `checkpoints/` is gitignored (~148 MB `bf16` LoRA adapter). Running Stage-1 SFT and Stage-2 GRPO above reproduces `checkpoints/v2_stage2_twsg_grpo` in ~2.5 hours on a 48 GB GPU (`L40S` or `A40`).
 
 ---
 
@@ -96,18 +107,25 @@ All numbers below come directly from JSON files in `results/` produced by `evals
 
 ### 1. Open-Weight Baselines and 4B Ablations (Full `N = 1,200`)
 
+![Locked N=1,200 benchmark comparison across open-weight baselines and 4B ablations](docs/assets/benchmark_table.svg)
+
+*Row 6 uses the matched `--verbal-confidence-prompt`, label-aware masking, and `<answer>`-token-only logprobs (`0` accuracy regression vs. Row 5). On the `56.2%` auto-accepted subset, overall accuracy rises from `74.00%` to `76.26%` (`ConfErr` drops from `80.2%` stock / `97.1%` verbal to `45.8%`). By split, selective routing is strongest on open-ended numeric charts (`grounded_stress` AUROC `0.646`, reaching `87.6%` accepted accuracy at `50%` deferral) and tables (`table_retention` AUROC `0.638`, reaching `98.0%` at `50%` deferral), while `FinChart-Bench` AUROC is `0.460` because multiple-choice and True/False items can still repeat the same option letter by chance after masking.*
+
+<details>
+<summary>Raw markdown table and source JSON paths (results/*.json)</summary>
+
 | Model / Method | Params | FinChart Strict / Relaxed | Paired-Twin Acc+ (100 pairs) | Grounded `G+A+` (↑) | Grounded `G-A+` (↓) | Mean IoU (↑) | Table Retention (↑) | Overall Raw Acc (↑) | Accepted Acc | `ConfErr` (↓) | JSON |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `qwen/qwen4-35b-a3b` (Zero-Shot) | 35B MoE (3B act) | **78.8% / 79.8%** | 87.0% | 28.75% | 63.75% | 0.359 | 85.5% | **80.42%** | 80.4% | 76.2% | `results/openrouter_qwen4_35b_a3b_full1200.json` |
 | `qwen/qwen3.5-9b` (Zero-Shot) | 9B Dense | 66.0% / 68.2% | **91.0%** | 1.25% | 85.50% | 0.052 | 75.5% | 70.83% | 70.8% | 80.3% | `results/openrouter_qwen35_9b_full1200.json` |
-| `google/gemma-4-26b-a4b-it` (Zero-Shot) | 26B MoE (4B act) | 64.2% / 64.8% | 81.0% | 0.25% | 89.25% | 0.042 | 89.0% | 73.58% | 73.6% | 31.6% | `results/openrouter_gemma4_26b_a4b_full1200.json` |
+| `google/gemma-4-26b-a4b-it` (Zero-Shot) | 26B MoE (4B act) | 64.2% / 64.8% | 81.0% | 0.25% | 89.25% | 0.042 | 89.0% | 73.58% | 73.6% | **31.5%** | `results/openrouter_gemma4_26b_a4b_full1200.json` |
 | **Row 2**: `unsloth/Qwen3.5-4B` (Zero-Shot + Verbal) | 4B Dense | 53.2% / 54.6% | 48.0% | 0.75% | 71.75% | 0.050 | 84.5% | 62.17% | 62.2% | 80.2% | `results/v2_row2_qwen35_zeroshot_full1200.json` |
-| **Row 3**: `Qwen3.5-4B` + Stage-1 CoT SFT (400 rows) | 4B LoRA | 62.0% / 64.0% | 80.0% | 39.25% | 52.25% | 0.382 | **89.5%** | 73.25% | 73.3% | 97.5% | `results/v2_row3_qwen35_stage1_sft.json` |
+| **Row 3**: `Qwen3.5-4B` + Stage-1 CoT SFT (400 rows) | 4B LoRA | 62.0% / 64.0% | 80.0% | 39.25% | 52.25% | 0.382 | **89.5%** | 73.25% | 73.2% | 97.5% | `results/v2_row3_qwen35_stage1_sft.json` |
 | **Row 4**: `Qwen3.5-4B` + Answer-Only GRPO ($R_{\text{spatial}}=0$, 150 steps) | 4B LoRA | 65.8% / 68.0% | 80.0% | 33.50% | 58.50% | 0.368 | 89.0% | 74.75% | 74.8% | 97.7% | `results/v2_row4_qwen35_answer_only_grpo.json` |
 | **Row 5**: `Qwen3.5-4B-TwSG-GRPO` ($w_{\text{spatial}}=0.40$, 150 steps) | 4B LoRA | 63.4% / 65.2% | 80.0% | 41.00% | **50.75%** | **0.396** | **89.5%** | 74.00% | 74.0% | 97.1% | `results/v2_row5_qwen35_twsg_grpo.json` |
 | **Row 6**: Row 5 + Label-Aware Pixel-Mask Deferral (43.8% deferred) | 4B LoRA + Probe | 63.6% / 65.6% | 80.0% | **41.25%** | **50.75%** | 0.393 | 89.0% | 74.00% | **76.3%** | **45.8%** | `results/v3_row6_qwen35_twsg_grpo_label_aware_mask.json` |
 
-*Row 6 uses the matched `--verbal-confidence-prompt`, label-aware dilation, and `<answer>`-token-only logprobs (`0` accuracy regression vs. Row 5). On the `56.2%` auto-accepted subset, overall accuracy rises from `74.00%` to `76.26%` (`ConfErr` drops from `80.2%` stock / `97.1%` verbal to `45.8%`). By split, selective routing is strongest on open-ended numeric charts (`grounded_stress` AUROC `0.646`, reaching `87.6%` accepted accuracy at `50%` deferral) and tables (`table_retention` AUROC `0.638`, reaching `98.0%` at `50%` deferral), while `FinChart-Bench` AUROC is `0.460` because multiple-choice and True/False items can still repeat the same option letter by chance after masking.*
+</details>
 
 ### 2. Zero-Shot Architecture Gate (`Molmo3-4B` vs. `Qwen3.5-4B`, Stratified `N = 560`)
 
@@ -122,6 +140,16 @@ All numbers below come directly from JSON files in `results/` produced by `evals
 2. **Answer-only GRPO degrades grounding:** Over 150 matched steps, removing $R_{\text{spatial}}$ (Row 4) drops `G+A+` from `39.25%` to `33.50%` (`-5.75` pts) and raises ungrounded correct answers `G-A+` from `52.25%` to `58.50%` (`+6.25` pts), while trading off `+2.4` pts higher raw `FinChart-Bench` accuracy than Row 5.
 3. **Perceptual GRPO with 15% table replay improves grounding without table forgetting:** At 4B parameters, Row 5 reaches `41.00%` `G+A+` (`+12.25` pts above `Qwen4-35B-A3B`), `0.396` mean IoU, `89.5%` table retention, and `74.00%` overall accuracy (above `Qwen3.5-9B` at `70.83%` and `Gemma-4-26B` at `73.58%`).
 4. **Pixel-mask deferral cuts confident errors and works best on open-ended numeric QA:** Row 6 cuts `ConfErr` from `80.2%` (stock) / `97.1%` (uncalibrated verbal) to `45.8%` with zero accuracy regression (`74.00%` raw, `76.26%` accepted). Selective routing reaches `0.646` AUROC on open-ended charts (`87.6%` accepted accuracy at `50%` deferral) and `0.638` on tables (`98.0%` at `50%` deferral), while `FinChart-Bench` multiple-choice/True-False items remain harder to screen (`0.460` AUROC) because option letters can still match by chance after masking. `evals/pixel_mask_probe.py` now defaults to CPU ink-cluster connected-component label masking (no OCR model required) to cover attached numeric labels on vertical, horizontal, and short floating waterfall bars.
+
+---
+
+## Qualitative Examples
+
+Held-out comparisons (red = ground truth, amber = stock `Qwen3.5-4B`, green = `Qwen3.5-4B-TwSG-GRPO`):
+
+![Waterfall bridge grounding and arithmetic comparison](docs/assets/example_waterfall_win.webp)
+
+![Dual-axis chart grounding and counterfactual pixel-mask check](docs/assets/example_dual_axis_mask.webp)
 
 ---
 
