@@ -1,0 +1,44 @@
+# Local env & private notes
+.env
+PRIVATE_ANTIGRAVITY_SPEC_CHART_RL.md
+.antigravity/
+HANDOVER*.md
+*MASTER_SPEC*.md
+
+# Datasets, rendered charts, and portable bundles
+data/
+data_bundle.tar.gz
+*.parquet
+*.tar.gz
+*.zip
+
+# Model checkpoints & training artifacts
+checkpoints/
+outputs/
+lora_checkpoints/
+unsloth_compiled_cache/
+wandb/
+runs/
+
+# Raw heavy prediction dumps (keep compact summary JSONs in results/ tracked)
+results/raw_predictions/
+results/*.jsonl
+
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

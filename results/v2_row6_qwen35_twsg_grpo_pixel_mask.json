@@ -1,0 +1,379 @@
+{
+  "row_id": "v2_row6_qwen35_twsg_grpo_pixel_mask",
+  "model_label": "checkpoints/v2_stage2_twsg_grpo",
+  "pixel_mask_probe_enabled": true,
+  "elapsed_seconds": 2324.03,
+  "headline_metrics": {
+    "finchart_acc": 0.564,
+    "finchart_relaxed_acc": 0.588,
+    "paired_twin_acc_plus": 0.82,
+    "grounded_G_plus_A_plus": 0.4125,
+    "grounded_G_minus_A_plus": 0.515,
+    "grounded_G_plus_A_minus": 0.005,
+    "grounded_G_minus_A_minus": 0.0675,
+    "grounded_mean_iou": 0.3954582873718283,
+    "table_retention_acc": 0.885,
+    "conf_err": 0.30144927536231886,
+    "selective_auroc": 0.5787998982964658,
+    "deferral_rate": 0.46499999999999997,
+    "accepted_subset_acc": 0.7507788161993769
+  },
+  "splits": {
+    "finchart": {
+      "n_samples": 500,
+      "strict_acc": 0.564,
+      "relaxed_acc": 0.588,
+      "format_valid_rate": 0.972,
+      "paired_twin_acc_plus": null,
+      "viebench": {
+        "G+A+": null,
+        "G-A+": null,
+        "G+A-": null,
+        "G-A-": null,
+        "mean_iou": null
+      },
+      "conf_err": 0.28440366972477066,
+      "ece": 0.4602481857046697,
+      "selective_auroc": 0.48768625154531847,
+      "deferral_rate": 0.634,
+      "accepted_subset_acc": 0.546448087431694,
+      "risk_coverage_curve": [
+        {
+          "deferral_rate": 0.0,
+          "coverage": 1.0,
+          "accepted_accuracy": 0.564,
+          "risk": 0.43600000000000005
+        },
+        {
+          "deferral_rate": 0.05,
+          "coverage": 0.95,
+          "accepted_accuracy": 0.5663157894736842,
+          "risk": 0.4336842105263158
+        },
+        {
+          "deferral_rate": 0.1,
+          "coverage": 0.9,
+          "accepted_accuracy": 0.5666666666666667,
+          "risk": 0.43333333333333335
+        },
+        {
+          "deferral_rate": 0.15,
+          "coverage": 0.85,
+          "accepted_accuracy": 0.571764705882353,
+          "risk": 0.42823529411764705
+        },
+        {
+          "deferral_rate": 0.2,
+          "coverage": 0.8,
+          "accepted_accuracy": 0.575,
+          "risk": 0.42500000000000004
+        },
+        {
+          "deferral_rate": 0.25,
+          "coverage": 0.75,
+          "accepted_accuracy": 0.576,
+          "risk": 0.42400000000000004
+        },
+        {
+          "deferral_rate": 0.3,
+          "coverage": 0.7,
+          "accepted_accuracy": 0.5857142857142857,
+          "risk": 0.41428571428571426
+        },
+        {
+          "deferral_rate": 0.4,
+          "coverage": 0.6,
+          "accepted_accuracy": 0.5733333333333334,
+          "risk": 0.42666666666666664
+        },
+        {
+          "deferral_rate": 0.5,
+          "coverage": 0.5,
+          "accepted_accuracy": 0.564,
+          "risk": 0.43600000000000005
+        }
+      ]
+    },
+    "grounded_stress": {
+      "n_samples": 500,
+      "strict_acc": 0.792,
+      "relaxed_acc": 0.818,
+      "format_valid_rate": 0.994,
+      "paired_twin_acc_plus": 0.82,
+      "viebench": {
+        "G+A+": 0.4125,
+        "G-A+": 0.515,
+        "G+A-": 0.005,
+        "G-A-": 0.0675,
+        "mean_iou": 0.3954582873718283
+      },
+      "conf_err": 0.3076923076923077,
+      "ece": 0.2843564312248116,
+      "selective_auroc": 0.6199494949494949,
+      "deferral_rate": 0.368,
+      "accepted_subset_acc": 0.8069620253164557,
+      "risk_coverage_curve": [
+        {
+          "deferral_rate": 0.0,
+          "coverage": 1.0,
+          "accepted_accuracy": 0.792,
+          "risk": 0.20799999999999996
+        },
+        {
+          "deferral_rate": 0.05,
+          "coverage": 0.95,
+          "accepted_accuracy": 0.7936842105263158,
+          "risk": 0.20631578947368423
+        },
+        {
+          "deferral_rate": 0.1,
+          "coverage": 0.9,
+          "accepted_accuracy": 0.8,
+          "risk": 0.19999999999999996
+        },
+        {
+          "deferral_rate": 0.15,
+          "coverage": 0.85,
+          "accepted_accuracy": 0.8023529411764706,
+          "risk": 0.1976470588235294
+        },
+        {
+          "deferral_rate": 0.2,
+          "coverage": 0.8,
+          "accepted_accuracy": 0.8125,
+          "risk": 0.1875
+        },
+        {
+          "deferral_rate": 0.25,
+          "coverage": 0.75,
+          "accepted_accuracy": 0.8133333333333334,
+          "risk": 0.18666666666666665
+        },
+        {
+          "deferral_rate": 0.3,
+          "coverage": 0.7,
+          "accepted_accuracy": 0.8114285714285714,
+          "risk": 0.1885714285714286
+        },
+        {
+          "deferral_rate": 0.4,
+          "coverage": 0.6,
+          "accepted_accuracy": 0.8066666666666666,
+          "risk": 0.19333333333333336
+        },
+        {
+          "deferral_rate": 0.5,
+          "coverage": 0.5,
+          "accepted_accuracy": 0.88,
+          "risk": 0.12
+        }
+      ]
+    },
+    "table_retention": {
+      "n_samples": 200,
+      "strict_acc": 0.885,
+      "relaxed_acc": 0.885,
+      "format_valid_rate": 1.0,
+      "paired_twin_acc_plus": null,
+      "viebench": {
+        "G+A+": 0.255,
+        "G-A+": 0.63,
+        "G+A-": 0.0,
+        "G-A-": 0.115,
+        "mean_iou": 0.2715718983930701
+      },
+      "conf_err": 0.43478260869565216,
+      "ece": 0.30678123641800636,
+      "selective_auroc": 0.5389339228690739,
+      "deferral_rate": 0.28500000000000003,
+      "accepted_subset_acc": 0.8881118881118881,
+      "risk_coverage_curve": [
+        {
+          "deferral_rate": 0.0,
+          "coverage": 1.0,
+          "accepted_accuracy": 0.885,
+          "risk": 0.11499999999999999
+        },
+        {
+          "deferral_rate": 0.05,
+          "coverage": 0.95,
+          "accepted_accuracy": 0.8842105263157894,
+          "risk": 0.11578947368421055
+        },
+        {
+          "deferral_rate": 0.1,
+          "coverage": 0.9,
+          "accepted_accuracy": 0.8888888888888888,
+          "risk": 0.11111111111111116
+        },
+        {
+          "deferral_rate": 0.15,
+          "coverage": 0.85,
+          "accepted_accuracy": 0.8941176470588236,
+          "risk": 0.10588235294117643
+        },
+        {
+          "deferral_rate": 0.2,
+          "coverage": 0.8,
+          "accepted_accuracy": 0.8875,
+          "risk": 0.11250000000000004
+        },
+        {
+          "deferral_rate": 0.25,
+          "coverage": 0.75,
+          "accepted_accuracy": 0.88,
+          "risk": 0.12
+        },
+        {
+          "deferral_rate": 0.3,
+          "coverage": 0.7,
+          "accepted_accuracy": 0.8857142857142857,
+          "risk": 0.11428571428571432
+        },
+        {
+          "deferral_rate": 0.4,
+          "coverage": 0.6,
+          "accepted_accuracy": 0.925,
+          "risk": 0.07499999999999996
+        },
+        {
+          "deferral_rate": 0.5,
+          "coverage": 0.5,
+          "accepted_accuracy": 0.92,
+          "risk": 0.07999999999999996
+        }
+      ]
+    }
+  },
+  "overall": {
+    "n_samples": 1200,
+    "strict_acc": 0.7125,
+    "relaxed_acc": 0.7333333333333333,
+    "format_valid_rate": 0.9858333333333333,
+    "paired_twin_acc_plus": 0.82,
+    "viebench": {
+      "G+A+": 0.36,
+      "G-A+": 0.5533333333333333,
+      "G+A-": 0.0033333333333333335,
+      "G-A-": 0.08333333333333333,
+      "mean_iou": 0.35416282437890895
+    },
+    "conf_err": 0.30144927536231886,
+    "ece": 0.34245505098428286,
+    "selective_auroc": 0.5787998982964658,
+    "deferral_rate": 0.46499999999999997,
+    "accepted_subset_acc": 0.7507788161993769,
+    "risk_coverage_curve": [
+      {
+        "deferral_rate": 0.0,
+        "coverage": 1.0,
+        "accepted_accuracy": 0.7125,
+        "risk": 0.2875
+      },
+      {
+        "deferral_rate": 0.05,
+        "coverage": 0.95,
+        "accepted_accuracy": 0.7140350877192982,
+        "risk": 0.28596491228070176
+      },
+      {
+        "deferral_rate": 0.1,
+        "coverage": 0.9,
+        "accepted_accuracy": 0.7231481481481481,
+        "risk": 0.2768518518518519
+      },
+      {
+        "deferral_rate": 0.15,
+        "coverage": 0.85,
+        "accepted_accuracy": 0.7254901960784313,
+        "risk": 0.27450980392156865
+      },
+      {
+        "deferral_rate": 0.2,
+        "coverage": 0.8,
+        "accepted_accuracy": 0.7270833333333333,
+        "risk": 0.2729166666666667
+      },
+      {
+        "deferral_rate": 0.25,
+        "coverage": 0.75,
+        "accepted_accuracy": 0.7377777777777778,
+        "risk": 0.26222222222222225
+      },
+      {
+        "deferral_rate": 0.3,
+        "coverage": 0.7,
+        "accepted_accuracy": 0.7416666666666667,
+        "risk": 0.2583333333333333
+      },
+      {
+        "deferral_rate": 0.4,
+        "coverage": 0.6,
+        "accepted_accuracy": 0.7444444444444445,
+        "risk": 0.25555555555555554
+      },
+      {
+        "deferral_rate": 0.5,
+        "coverage": 0.5,
+        "accepted_accuracy": 0.7683333333333333,
+        "risk": 0.2316666666666667
+      }
+    ]
+  },
+  "risk_coverage_curve": [
+    {
+      "deferral_rate": 0.0,
+      "coverage": 1.0,
+      "accepted_accuracy": 0.7125,
+      "risk": 0.2875
+    },
+    {
+      "deferral_rate": 0.05,
+      "coverage": 0.95,
+      "accepted_accuracy": 0.7140350877192982,
+      "risk": 0.28596491228070176
+    },
+    {
+      "deferral_rate": 0.1,
+      "coverage": 0.9,
+      "accepted_accuracy": 0.7231481481481481,
+      "risk": 0.2768518518518519
+    },
+    {
+      "deferral_rate": 0.15,
+      "coverage": 0.85,
+      "accepted_accuracy": 0.7254901960784313,
+      "risk": 0.27450980392156865
+    },
+    {
+      "deferral_rate": 0.2,
+      "coverage": 0.8,
+      "accepted_accuracy": 0.7270833333333333,
+      "risk": 0.2729166666666667
+    },
+    {
+      "deferral_rate": 0.25,
+      "coverage": 0.75,
+      "accepted_accuracy": 0.7377777777777778,
+      "risk": 0.26222222222222225
+    },
+    {
+      "deferral_rate": 0.3,
+      "coverage": 0.7,
+      "accepted_accuracy": 0.7416666666666667,
+      "risk": 0.2583333333333333
+    },
+    {
+      "deferral_rate": 0.4,
+      "coverage": 0.6,
+      "accepted_accuracy": 0.7444444444444445,
+      "risk": 0.25555555555555554
+    },
+    {
+      "deferral_rate": 0.5,
+      "coverage": 0.5,
+      "accepted_accuracy": 0.7683333333333333,
+      "risk": 0.2316666666666667
+    }
+  ]
+}

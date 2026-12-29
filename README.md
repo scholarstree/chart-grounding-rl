@@ -1,0 +1,130 @@
+# chart-grounding-rl
+
+Structured visual grounding and counterfactual pixel-mask calibration for financial and multi-axis chart QA with `Qwen3.5-4B`.
+
+This repository trains a 4B open-weight vision-language model (`unsloth/Qwen3.5-4B`) to output `[0, 1000]^4` bounding boxes for the chart elements it reads before writing a short calculation and final answer. At inference time, a deterministic pixel mask erases the cited regions to check whether the prediction depends on those pixels.
+
+---
+
+## Background
+
+Three published findings motivate this setup:
+
+1. **Chart errors and overconfidence** (*ChartAgent*, ACL 2026, `arXiv:2510.04514`; *Financial VLM Confidence Calibration*, ACM ICAIF 2026, `arXiv:2608.06532`): Stock open-weight VLMs average ~60.8% on `FinChart-Bench` and report verbal confidence above `0.80` on nearly 90% of wrong answers.
+2. **Single-pass grounding with replay** (*Think with Structured Grounding*, `arXiv:2608.22429`): Predicting `<grounding>` coordinates in one forward pass via cold-start SFT followed by perceptual GRPO avoids multi-turn cropping overhead, and mixing 15% visual-table/document replay prevents forgetting on table reading.
+3. **Separating grounded reasoning from lucky guesses** (*ViEBench*, EMNLP Findings 2026): Decomposing predictions at `IoU >= 0.5` into `G+A+` (right region, right answer), `G-A+` (wrong region, right answer), `G+A-` (right region, wrong answer), and `G-A-` (both wrong) exposes shortcut guessing.
+
+---
+
+## Output Format and Reward
+
+Every response follows a three-tag XML format with integer boxes in `[0, 1000]^4` (`[x0, y0, x1, y1]`, top-left origin):
+
+```xml
+<grounding>[{"label": "Q3 2025 Revenue bar", "box": [412, 285, 458, 740]}, {"label": "Q3 2025 Operating Margin marker", "box": [428, 310, 442, 326]}]</grounding>
+<think>Left axis shows Q3 2025 Revenue at $142.5M; right axis shows Operating Margin at 18.4%. 142.5 * 0.184 = 26.22.</think>
+<answer>26.22</answer>
+```
+
+The GRPO reward in `train/rewards.py` runs on CPU in under 1 ms per rollout:
+
+- **Spatial reward ($R_{\text{spatial}}$):** Hungarian bipartite match between predicted and ground-truth boxes using `0.75 * IoU + 0.25 * CenterInBox` (with a 15% box-area cap on the center term to prevent full-image boxes).
+- **Accuracy reward ($R_{\text{acc}}$):** `1.0` within 1% relative numeric error, `0.5` within 5%, or `1.0` on exact match for multiple-choice and boolean questions.
+- **Format and length reward ($R_{\text{fmt\_len}}$):** `+1.0` when all three XML tags parse with valid integer coordinates and `<think>` stays at or under 120 tokens, decaying linearly to `-0.5` past 220 tokens.
+
+---
+
+## Repository Layout
+
+Base installation (`uv sync`) installs CPU-only dependencies. GPU training dependencies live under `[gpu]` and `scripts/runpod_bootstrap.sh`.
+
+```text
+chart-grounding-rl/
+├── chart_grounding_rl/   # XML parser, coordinate normalization, shared constants
+├── data_pipeline/        # Dataset streaming, Matplotlib twin synthesis, CoT distillation, pHash audit, Parquet export
+├── train/                # CPU reward functions, Stage-1 SFT, Stage-2 GRPO
+├── evals/                # ViEBench 4-quadrant metrics, pixel-mask probe, unified eval runner
+├── baselines/            # Zero-shot Molmo3-4B and Qwen3.5-4B runners
+├── hub/                  # Hugging Face upload helpers and local CPU bounding-box viewer
+├── scripts/              # Cloud GPU bootstrap script
+├── results/              # Evaluation JSON files written by evals/run_eval.py
+└── tests/                # CPU unit tests (pytest)
+```
+
+---
+
+## Quickstart
+
+### 1. Local CPU Setup, Tests, and Data Bundle
+
+```bash
+export CUDA_VISIBLE_DEVICES=""
+uv sync
+uv run pytest
+uv run python -m data_pipeline.export_bundle --build-all
+```
+
+### 2. Cloud GPU Training and Evaluation
+
+```bash
+bash scripts/runpod_bootstrap.sh
+
+# Stage-1 Cold-Start SFT (400 rows, bf16 LoRA)
+python3 train/stage1_sft.py --bundle-dir data/bundle --output-dir checkpoints/v2_stage1_sft
+
+# Stage-2 Perceptual GRPO (150 steps, G=4, w_spatial=0.40, beta=0.04)
+python3 train/stage2_perceptual_grpo.py \
+  --bundle-dir data/bundle \
+  --sft-adapter checkpoints/v2_stage1_sft \
+  --ablation full-twsg \
+  --gpu-profile 48gb \
+  --max-steps 150 \
+  --output-dir checkpoints/v2_stage2_twsg_grpo
+
+# Full N=1,200 evaluation (with optional counterfactual pixel-mask deferral)
+python3 evals/run_eval.py \
+  --model-path checkpoints/v2_stage2_twsg_grpo \
+  --verbal-confidence-prompt \
+  --batch-size 12
+```
+
+---
+
+## Results
+
+All numbers below come directly from JSON files in `results/` produced by `evals/run_eval.py`. The locked `N = 1,200` evaluation suite contains `500` `FinChart-Bench` rows (`QA`, `MC`, `TF`), `500` Grounded Stress rows (`200` `RefChartQA` test, `100` `ChartX` multi-axis/finance, `100` held-out dual-axis counterfactual twin pairs = `200` images), and `200` visual-table retention rows. Train and evaluation images have zero overlap by SHA-256 and 256-bit perceptual hash (`min_observed_hamming_distance = 18`).
+
+### 1. Open-Weight Baselines and 4B Ablations (Full `N = 1,200`)
+
+| Model / Method | Params | FinChart Strict / Relaxed | Paired-Twin Acc+ (100 pairs) | Grounded `G+A+` (↑) | Grounded `G-A+` (↓) | Mean IoU (↑) | Table Retention (↑) | Overall Raw Acc (↑) | Accepted Acc | `ConfErr` (↓) | JSON |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `qwen/qwen4-35b-a3b` (Zero-Shot) | 35B MoE (3B act) | **78.8% / 79.8%** | 87.0% | 28.75% | 63.75% | 0.359 | 85.5% | **80.42%** | 80.4% | 76.2% | `results/openrouter_qwen4_35b_a3b_full1200.json` |
+| `qwen/qwen3.5-9b` (Zero-Shot) | 9B Dense | 66.0% / 68.2% | **91.0%** | 1.25% | 85.50% | 0.052 | 75.5% | 70.83% | 70.8% | 80.3% | `results/openrouter_qwen35_9b_full1200.json` |
+| `google/gemma-4-26b-a4b-it` (Zero-Shot) | 26B MoE (4B act) | 64.2% / 64.8% | 81.0% | 0.25% | 89.25% | 0.042 | 89.0% | 73.58% | 73.6% | 31.6% | `results/openrouter_gemma4_26b_a4b_full1200.json` |
+| **Row 2**: `unsloth/Qwen3.5-4B` (Zero-Shot + Verbal) | 4B Dense | 53.2% / 54.6% | 48.0% | 0.75% | 71.75% | 0.050 | 84.5% | 62.17% | 62.2% | 80.2% | `results/v2_row2_qwen35_zeroshot_full1200.json` |
+| **Row 3**: `Qwen3.5-4B` + Stage-1 CoT SFT (400 rows) | 4B LoRA | 62.0% / 64.0% | 80.0% | 39.25% | 52.25% | 0.382 | **89.5%** | 73.25% | 73.3% | 97.5% | `results/v2_row3_qwen35_stage1_sft.json` |
+| **Row 4**: `Qwen3.5-4B` + Answer-Only GRPO ($R_{\text{spatial}}=0$, 150 steps) | 4B LoRA | 65.8% / 68.0% | 80.0% | 33.50% | 58.50% | 0.368 | 89.0% | 74.75% | 74.8% | 97.7% | `results/v2_row4_qwen35_answer_only_grpo.json` |
+| **Row 5**: `Qwen3.5-4B-TwSG-GRPO` ($w_{\text{spatial}}=0.40$, 150 steps) | 4B LoRA | 63.4% / 65.2% | 80.0% | 41.00% | **50.75%** | **0.396** | **89.5%** | 74.00% | 74.0% | 97.1% | `results/v2_row5_qwen35_twsg_grpo.json` |
+| **Row 6**: Row 5 + Pixel-Mask Deferral (46.5% deferred)* | 4B LoRA + Probe | 56.4% / 58.8% | 82.0% | **41.25%** | 51.50% | 0.395 | 88.5% | 71.25% | **75.1%** | **30.1%** | `results/v2_row6_qwen35_twsg_grpo_pixel_mask.json` |
+
+*\*Row 6 was evaluated without `--verbal-confidence-prompt`, which shifted raw `FinChart-Bench` accuracy from `63.4%` to `56.4%` (`71.25%` raw overall). On the `53.5%` auto-accepted subset, accuracy rose to `75.08%` (`ConfErr = 30.1%`, overall Selective AUROC `0.579`; `0.620` on `grounded_stress`, `0.488` on `FinChart-Bench`).*
+
+### 2. Zero-Shot Architecture Gate (`Molmo3-4B` vs. `Qwen3.5-4B`, Stratified `N = 560`)
+
+| Model | FinChart Strict / Relaxed | Paired-Twin Acc+ | Grounded `G+A+` | Mean IoU | Table Retention | JSON |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `allenai/Molmo3-4B` (`MolmoPoint` head) | 19.2% / 20.7% | 31.3% | 0.00% | 0.027 | 73.0% | `results/row1_molmo3_zeroshot.json` |
+| `unsloth/Qwen3.5-4B` (`[0, 1000]^4` tokens) | **42.9% / 45.0%** | **43.8%** | **1.02%** | **0.055** | **84.0%** | `results/row2_qwen35_zeroshot.json` |
+
+### Summary of Findings
+
+1. **Zero-shot open-weight VLMs rarely localize chart bars accurately:** `Qwen4-35B-A3B` reaches `28.75%` `G+A+` (`0.359` IoU), while `Qwen3.5-9B` (`1.25%`) and `Gemma-4-26B` (`0.25%`) score near zero on `IoU >= 0.5`.
+2. **Answer-only GRPO degrades grounding:** Over 150 matched steps, removing $R_{\text{spatial}}$ (Row 4) drops `G+A+` from `39.25%` to `33.50%` (`-5.75` pts) and raises ungrounded correct answers `G-A+` from `52.25%` to `58.50%` (`+6.25` pts), while trading off `+2.4` pts higher raw `FinChart-Bench` accuracy than Row 5.
+3. **Perceptual GRPO with 15% table replay improves grounding without table forgetting:** At 4B parameters, Row 5 reaches `41.00%` `G+A+` (`+12.25` pts above `Qwen4-35B-A3B`), `0.396` mean IoU, `89.5%` table retention, and `74.00%` overall accuracy (above `Qwen3.5-9B` at `70.83%` and `Gemma-4-26B` at `73.58%`).
+4. **Pixel-mask deferral reduces high-confidence errors but needs answer-token logprobs:** Row 6 cuts `ConfErr` from `97.1%` to `30.1%` and lifts accepted accuracy to `75.08%` (`+3.83` pts over its `71.25%` raw baseline), but full-sequence logprob averaging limits `FinChart-Bench` Selective AUROC (`0.488`). Computing logprob drops strictly over `<answer>` tokens is the main open improvement.
+
+---
+
+## License and Data Provenance
+
+Code is licensed under **Apache-2.0**. Training data preparation supports `--apache-strict` in `data_pipeline/build_train_mix.py`. Evaluation splits (`Tizzzzy/FinChart-Bench`, `InternScience/ChartX`, `omoured/RefChartQA` test) are kept strictly out of training and verified by `data_pipeline/verify_zero_leakage.py`.

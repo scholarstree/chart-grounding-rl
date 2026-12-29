@@ -1,0 +1,781 @@
+[
+  {
+    "idx": 0,
+    "sample_id": "finchart_qa_0016",
+    "source": "finchart_bench_qa",
+    "task_type": "numeric_qa",
+    "question": "What percentage of the total ANDA filings were filed in the '0 to 6 months' category?",
+    "gold_answer": "16.09",
+    "gt_boxes_json": "[]",
+    "base_raw": "<grounding>[{\"label\": \"Total Filed: 87\", \"box\": [420, 130, 578, 155]}, {\"label\": \"0 to 6 months bar\", \"box\": [100, 200, 200, 400]}, {\"label\": \"Ophthalmic segment (0-6)\", \"box\": [100, 250, 200, 300]}, {\"label\": \"Injectable segment (0-6)\", \"box\": [100, 300, 200, 350]}, {\"label\": \"Other segment (0-6)\", \"box\": [100, 350, 200, 400]}]\n2. 0-6 months total = 4 + 3 + 7 = 14; Percentage = (14 / 87) * 100 \u2248 16.09.\n3. <answer>16.09</answer>\n<confidence>0.95</confidence>\n",
+    "base_answer": "16.09",
+    "base_boxes": [],
+    "base_strict_correct": true,
+    "base_iou": null,
+    "base_quadrant": null,
+    "ft_raw": "<grounding>[{\"label\": \"chart_evidence_1\", \"box\": [120, 389, 181, 770]}, {\"label\": \"chart_evidence_2\", \"box\": [363, 363, 424, 737]}, {\"label\": \"chart_evidence_3\", \"box\": [566, 503, 627, 877]}, {\"label\": \"chart_evidence_4\", \"box\": [770, 237, 831, 611]}, {\"label\": \"chart_evidence_5\", \"box\": [934, 263, 995, 637]}]</grounding>\n<think>Grounded 5 target chart element(s) relevant to 'What percentage of the total ANDA filings were filed in the '0 to 6 months' category?' and read the value '8'.</think>\n<answer>8</answer>\n",
+    "ft_answer": "8",
+    "ft_boxes": [
+      {
+        "label": "chart_evidence_1",
+        "box": [
+          120,
+          389,
+          181,
+          770
+        ]
+      },
+      {
+        "label": "chart_evidence_2",
+        "box": [
+          363,
+          363,
+          424,
+          737
+        ]
+      },
+      {
+        "label": "chart_evidence_3",
+        "box": [
+          566,
+          503,
+          627,
+          877
+        ]
+      },
+      {
+        "label": "chart_evidence_4",
+        "box": [
+          770,
+          237,
+          831,
+          611
+        ]
+      },
+      {
+        "label": "chart_evidence_5",
+        "box": [
+          934,
+          263,
+          995,
+          637
+        ]
+      }
+    ],
+    "ft_strict_correct": false,
+    "ft_iou": null,
+    "ft_quadrant": null,
+    "masked_answer": "12.64",
+    "probe_status": "PIXEL_GROUNDED",
+    "probe_action": "AUTO_ACCEPT",
+    "probe_confidence": 0.88
+  },
+  {
+    "idx": 1,
+    "sample_id": "finchart_qa_0069",
+    "source": "finchart_bench_qa",
+    "task_type": "numeric_qa",
+    "question": "What is the difference in percentage between the year with the highest value and the year with the lowest value shown in the chart?",
+    "gold_answer": "16.2",
+    "gt_boxes_json": "[]",
+    "base_raw": "<grounding>[{\"label\": \"highest value bar (2014)\", \"box\": [730, 420, 900, 560], \"value\": \"18.8%\"}, {\"label\": \"lowest value bar (2009 or 2010)\", \"box\": [530, 560, 600, 600], \"value\": \"2.6%\"}]</grounding>\n2. 18.8% - 2.6% = 16.2%\n3. 16.2\n<confidence>1.00</confidence>\n",
+    "base_answer": "",
+    "base_boxes": [
+      {
+        "label": "highest value bar (2014)",
+        "box": [
+          730,
+          420,
+          900,
+          560
+        ]
+      },
+      {
+        "label": "lowest value bar (2009 or 2010)",
+        "box": [
+          530,
+          560,
+          600,
+          600
+        ]
+      }
+    ],
+    "base_strict_correct": false,
+    "base_iou": null,
+    "base_quadrant": null,
+    "ft_raw": "<grounding>[{\"label\": \"chart_evidence_1\", \"box\": [844, 200, 929, 679]}, {\"label\": \"chart_evidence_2\", \"box\": [569, 569, 654, 679]}]</grounding>\n<think>Grounded 2 target chart element(s) relevant to 'What is the difference in percentage between the year with the highest value and the year with the lowest value shown in the chart?' and read the value '16.2'.</think>\n<answer>16.2</answer>\n",
+    "ft_answer": "16.2",
+    "ft_boxes": [
+      {
+        "label": "chart_evidence_1",
+        "box": [
+          844,
+          200,
+          929,
+          679
+        ]
+      },
+      {
+        "label": "chart_evidence_2",
+        "box": [
+          569,
+          569,
+          654,
+          679
+        ]
+      }
+    ],
+    "ft_strict_correct": true,
+    "ft_iou": null,
+    "ft_quadrant": null,
+    "masked_answer": "16.2",
+    "probe_status": "UNGROUNDED_GUESS",
+    "probe_action": "DEFER_TO_ANALYST",
+    "probe_confidence": 0.2
+  },
+  {
+    "idx": 2,
+    "sample_id": "finchart_qa_0078",
+    "source": "finchart_bench_qa",
+    "task_type": "numeric_qa",
+    "question": "What is the percentage change in the 'Commercial' segment from 4Q13 to 4Q14?",
+    "gold_answer": "110.4",
+    "gt_boxes_json": "[]",
+    "base_raw": "<grounding>[{\"label\": \"Commercial segment 4Q13\", \"box\": [107, 583, 223, 700]}, {\"label\": \"Commercial segment 4Q14\", \"box\": [735, 583, 851, 700]}, {\"label\": \"4Q13 label\", \"box\": [107, 833, 223, 863]}, {\"label\": \"4Q14 label\", \"box\": [735, 833, 851, 863]}]</grounding>\n2. \n- Commercial segment 4Q13: 7.8%\n- Commercial segment 4Q14: 15.5%\n- Percentage change: (15.5 - 7.8) / 7.8 * 100 = 98.72%\n3. <answer>98.72</answer>\n<confidence>0.95</confidence>\n",
+    "base_answer": "98.72",
+    "base_boxes": [
+      {
+        "label": "Commercial segment 4Q13",
+        "box": [
+          107,
+          583,
+          223,
+          700
+        ]
+      },
+      {
+        "label": "Commercial segment 4Q14",
+        "box": [
+          735,
+          583,
+          851,
+          700
+        ]
+      },
+      {
+        "label": "4Q13 label",
+        "box": [
+          107,
+          833,
+          223,
+          863
+        ]
+      },
+      {
+        "label": "4Q14 label",
+        "box": [
+          735,
+          833,
+          851,
+          863
+        ]
+      }
+    ],
+    "base_strict_correct": false,
+    "base_iou": null,
+    "base_quadrant": null,
+    "ft_raw": "<grounding>[{\"label\": \"chart_evidence_1\", \"box\": [117, 669, 222, 800]}, {\"label\": \"chart_evidence_2\", \"box\": [842, 649, 947, 780]}]</grounding>\n<think>Grounded 2 target chart element(s) relevant to 'What is the percentage change in the 'Commercial' segment from 4Q13 to 4Q14?' and read the value '7.7'.</think>\n<answer>7.7</answer>\n",
+    "ft_answer": "7.7",
+    "ft_boxes": [
+      {
+        "label": "chart_evidence_1",
+        "box": [
+          117,
+          669,
+          222,
+          800
+        ]
+      },
+      {
+        "label": "chart_evidence_2",
+        "box": [
+          842,
+          649,
+          947,
+          780
+        ]
+      }
+    ],
+    "ft_strict_correct": false,
+    "ft_iou": null,
+    "ft_quadrant": null,
+    "masked_answer": "0.0",
+    "probe_status": "PIXEL_GROUNDED",
+    "probe_action": "AUTO_ACCEPT",
+    "probe_confidence": 0.88
+  },
+  {
+    "idx": 3,
+    "sample_id": "finchart_qa_0083",
+    "source": "finchart_bench_qa",
+    "task_type": "numeric_qa",
+    "question": "What is the difference between Net Interest Income and Non-interest Expense in 2014?",
+    "gold_answer": "210000",
+    "gt_boxes_json": "[]",
+    "base_raw": "<grounding>[{\"label\": \"Net Interest Income 2014 bar\", \"box\": [480, 510, 520, 520], \"y_min\": 510, \"y_max\": 520}, {\"label\": \"Non-interest Expense 2014 bar\", \"box\": [480, 280, 520, 290], \"y_min\": 280, \"y_max\": 290}]\n2. 2014 Net Interest Income \u2248 520,000; 2014 Non-interest Expense \u2248 280,000; Difference = 520,000 - 280,000 = 240,000.\n3. <answer>240000</answer>\n<confidence>0.95</confidence>\n",
+    "base_answer": "240000",
+    "base_boxes": [],
+    "base_strict_correct": false,
+    "base_iou": null,
+    "base_quadrant": null,
+    "ft_raw": "<grounding>[{\"label\": \"2014 Net Interest Income bar\", \"box\": [874, 171, 942, 800]}, {\"label\": \"2014 Non-interest Expense bar\", \"box\": [837, 459, 904, 800]}]</grounding>\n<think>Grounded 2 target chart element(s) relevant to 'What is the difference between Net Interest Income and Non-interest Expense in 2014?' and read the value '2300000'.</think>\n<answer>2300000</answer>\n",
+    "ft_answer": "2300000",
+    "ft_boxes": [
+      {
+        "label": "2014 Net Interest Income bar",
+        "box": [
+          874,
+          171,
+          942,
+          800
+        ]
+      },
+      {
+        "label": "2014 Non-interest Expense bar",
+        "box": [
+          837,
+          459,
+          904,
+          800
+        ]
+      }
+    ],
+    "ft_strict_correct": false,
+    "ft_iou": null,
+    "ft_quadrant": null,
+    "masked_answer": "260000",
+    "probe_status": "PIXEL_GROUNDED",
+    "probe_action": "AUTO_ACCEPT",
+    "probe_confidence": 0.88
+  },
+  {
+    "idx": 4,
+    "sample_id": "refchartqa_test_RefChartQA_human_test_0",
+    "source": "refchartqa_test",
+    "task_type": "numeric_qa",
+    "question": "How many food item is shown in the bar graph?",
+    "gold_answer": "14",
+    "gt_boxes_json": "[{\"label\": \"chart_evidence_1\", \"box\": [79, 125, 922, 169]}, {\"label\": \"chart_evidence_2\", \"box\": [79, 180, 917, 224]}, {\"label\": \"chart_evidence_3\", \"box\": [79, 235, 912, 279]}, {\"label\": \"chart_evidence_4\", \"box\": [79, 288, 789, 332]}, {\"label\": \"chart_evidence_5\", \"box\": [79, 343, 772, 387]}, {\"label\": \"chart_evidence_6\", \"box\": [79, 398, 759, 442]}, {\"label\": \"chart_evidence_7\", \"box\": [79, 453, 747, 497]}, {\"label\": \"chart_evidence_8\", \"box\": [79, 508, 635, 552]}, {\"label\": \"chart_evidence_9\", \"box\": [79, 563, 605, 607]}, {\"label\": \"chart_evidence_10\", \"box\": [79, 618, 547, 662]}, {\"label\": \"chart_evidence_11\", \"box\": [79, 673, 529, 717]}, {\"label\": \"chart_evidence_12\", \"box\": [79, 728, 424, 772]}, {\"label\": \"chart_evidence_13\", \"box\": [79, 783, 287, 827]}, {\"label\": \"chart_evidence_14\", \"box\": [79, 837, 232, 881]}]",
+    "base_raw": "<grounding>[{\"label\": \"Lamb bar\", \"box\": [0, 52, 999, 103]}, {\"label\": \"Corn bar\", \"box\": [0, 103, 999, 154]}, {\"label\": \"Barley bar\", \"box\": [0, 154, 999, 205]}, {\"label\": \"Rye bar\", \"box\": [0, 205, 999, 256]}, {\"label\": \"Beef bar\", \"box\": [0, 256, 999, 307]}, {\"label\": \"Wheat bar\", \"box\": [0, 307, 999, 358]}, {\"label\": \"Coffee bar\", \"box\": [0, 358, 999, 409]}, {\"label\": \"Tea bar\", \"box\": [0, 409, 999, 460]}, {\"label\": \"Peanuts bar\", \"box\": [0, 460, 999, 511]}, {\"label\": \"Palm oil bar\", \"box\": [0, 511, 999, 562]}, {\"label\": \"Pork bar\", \"box\": [0, 562, 999, 613]}, {\"label\": \"Rice bar\", \"box\": [0, 613, 999, 664]}, {\"label\": \"Sugar bar\", \"box\": [0, 664, 999, 715]}, {\"label\": \"C",
+    "base_answer": "",
+    "base_boxes": [],
+    "base_strict_correct": false,
+    "base_iou": 0.0,
+    "base_quadrant": "G-A-",
+    "ft_raw": "<grounding>[{\"label\": \"chart_evidence_1\", \"box\": [39, 124, 939, 165]}, {\"label\": \"chart_evidence_2\", \"box\": [39, 172, 939, 213]}, {\"label\": \"chart_evidence_3\", \"box\": [39, 220, 939, 261]}, {\"label\": \"chart_evidence_4\", \"box\": [39, 268, 809, 309]}, {\"label\": \"chart_evidence_5\", \"box\": [39, 316, 779, 357]}, {\"label\": \"chart_evidence_6\", \"box\": [39, 364, 749, 405]}, {\"label\": \"chart_evidence_7\", \"box\": [39, 412, 719, 453]}, {\"label\": \"chart_evidence_8\", \"box\": [39, 460, 789, 501]}, {\"label\": \"chart_evidence_9\", \"box\": [39, 508, 659, 549]}, {\"label\": \"chart_evidence_10\", \"box\": [39, 556, 629, 597]}, {\"label\": \"chart_evidence_11\", \"box\": [39, 604, 600, 645]}, {\"label\": \"chart_evidence_12\", \"box\": [39, 652, 57",
+    "ft_answer": "",
+    "ft_boxes": [],
+    "ft_strict_correct": false,
+    "ft_iou": 0.0,
+    "ft_quadrant": "G-A-",
+    "masked_answer": "",
+    "probe_status": "UNGROUNDED_GUESS",
+    "probe_action": "DEFER_TO_ANALYST",
+    "probe_confidence": 0.1
+  },
+  {
+    "idx": 5,
+    "sample_id": "refchartqa_test_RefChartQA_human_test_1",
+    "source": "refchartqa_test",
+    "task_type": "numeric_qa",
+    "question": "What is the difference in value between Lamb and Corn?",
+    "gold_answer": "0.57",
+    "gt_boxes_json": "[{\"label\": \"chart_evidence_1\", \"box\": [79, 125, 922, 169]}, {\"label\": \"chart_evidence_2\", \"box\": [79, 180, 917, 224]}]",
+    "base_raw": "<grounding>[{\"label\": \"Lamb bar\", \"box\": [0, 50, 999, 100]}, {\"label\": \"Corn bar\", \"box\": [0, 100, 999, 150]}, {\"label\": \"Lamb value\", \"box\": [850, 50, 900, 70]}, {\"label\": \"Corn value\", \"box\": [850, 100, 900, 120]}]</grounding>\n2. Lamb = 103.7, Corn = 103.13. Difference = 103.7 - 103.13 = 0.57.\n3. <answer>0.57</answer>\n<confidence>1.00</confidence>\n",
+    "base_answer": "0.57",
+    "base_boxes": [
+      {
+        "label": "Lamb bar",
+        "box": [
+          0,
+          50,
+          999,
+          100
+        ]
+      },
+      {
+        "label": "Corn bar",
+        "box": [
+          0,
+          100,
+          999,
+          150
+        ]
+      },
+      {
+        "label": "Lamb value",
+        "box": [
+          850,
+          50,
+          900,
+          70
+        ]
+      },
+      {
+        "label": "Corn value",
+        "box": [
+          850,
+          100,
+          900,
+          120
+        ]
+      }
+    ],
+    "base_strict_correct": true,
+    "base_iou": 0.07986948019464278,
+    "base_quadrant": "G-A+",
+    "ft_raw": "<grounding>[{\"label\": \"chart_evidence_1\", \"box\": [43, 122, 939, 165]}, {\"label\": \"chart_evidence_2\", \"box\": [43, 170, 939, 213]}]</grounding>\n<think>Grounded 2 target chart element(s) relevant to 'What is the difference in value between Lamb and Corn?' and read the value '0.17'.</think>\n<answer>0.17</answer>\n",
+    "ft_answer": "0.17",
+    "ft_boxes": [
+      {
+        "label": "chart_evidence_1",
+        "box": [
+          43,
+          122,
+          939,
+          165
+        ]
+      },
+      {
+        "label": "chart_evidence_2",
+        "box": [
+          43,
+          170,
+          939,
+          213
+        ]
+      }
+    ],
+    "ft_strict_correct": false,
+    "ft_iou": 0.6919815747351213,
+    "ft_quadrant": "G+A-",
+    "masked_answer": "0.38",
+    "probe_status": "PIXEL_GROUNDED",
+    "probe_action": "AUTO_ACCEPT",
+    "probe_confidence": 0.88
+  },
+  {
+    "idx": 6,
+    "sample_id": "refchartqa_test_RefChartQA_human_test_2",
+    "source": "refchartqa_test",
+    "task_type": "numeric_qa",
+    "question": "How many bars are shown in the chart?",
+    "gold_answer": "3",
+    "gt_boxes_json": "[{\"label\": \"chart_evidence_1\", \"box\": [98, 113, 926, 321]}, {\"label\": \"chart_evidence_2\", \"box\": [98, 373, 752, 581]}, {\"label\": \"chart_evidence_3\", \"box\": [98, 633, 459, 841]}]",
+    "base_raw": "<grounding>[{\"label\": \"Mauritania bar\", \"box\": [127, 56, 873, 223]}, {\"label\": \"Fiji bar\", \"box\": [127, 243, 750, 410]}, {\"label\": \"Madagascar bar\", \"box\": [127, 427, 350, 594]}]</grounding>\n2. The chart displays three horizontal bars, one for each country: Mauritania, Fiji, and Madagascar. Each bar represents the percentage of armed forces personnel as a share of the total population in 1985.\n3. <answer>3</answer>\n<confidence>1.00</confidence>\n",
+    "base_answer": "3",
+    "base_boxes": [
+      {
+        "label": "Mauritania bar",
+        "box": [
+          127,
+          56,
+          873,
+          223
+        ]
+      },
+      {
+        "label": "Fiji bar",
+        "box": [
+          127,
+          243,
+          750,
+          410
+        ]
+      },
+      {
+        "label": "Madagascar bar",
+        "box": [
+          127,
+          427,
+          350,
+          594
+        ]
+      }
+    ],
+    "base_strict_correct": true,
+    "base_iou": 0.209771104361008,
+    "base_quadrant": "G-A+",
+    "ft_raw": "<grounding>[{\"label\": \"chart_evidence_1\", \"box\": [79, 119, 921, 329]}, {\"label\": \"chart_evidence_2\", \"box\": [79, 369, 745, 579]}, {\"label\": \"chart_evidence_3\", \"box\": [79, 619, 462, 829]}]</grounding>\n<think>Grounded 3 target chart element(s) relevant to 'How many bars are shown in the chart?' and read the value '3'.</think>\n<answer>3</answer>\n",
+    "ft_answer": "3",
+    "ft_boxes": [
+      {
+        "label": "chart_evidence_1",
+        "box": [
+          79,
+          119,
+          921,
+          329
+        ]
+      },
+      {
+        "label": "chart_evidence_2",
+        "box": [
+          79,
+          369,
+          745,
+          579
+        ]
+      },
+      {
+        "label": "chart_evidence_3",
+        "box": [
+          79,
+          619,
+          462,
+          829
+        ]
+      }
+    ],
+    "ft_strict_correct": true,
+    "ft_iou": 0.8929345551151974,
+    "ft_quadrant": "G+A+",
+    "masked_answer": "3",
+    "probe_status": "UNGROUNDED_GUESS",
+    "probe_action": "DEFER_TO_ANALYST",
+    "probe_confidence": 0.2
+  },
+  {
+    "idx": 7,
+    "sample_id": "refchartqa_test_RefChartQA_human_test_4",
+    "source": "refchartqa_test",
+    "task_type": "numeric_qa",
+    "question": "What's the value of the lowest bar?",
+    "gold_answer": "23",
+    "gt_boxes_json": "[{\"label\": \"chart_evidence_1\", \"box\": [764, 516, 816, 548]}]",
+    "base_raw": "<grounding>[{\"label\": \"lowest bar\", \"box\": [283, 563, 625, 625]}]</grounding>\n2. The lowest bar corresponds to the 2015 data for \"Play a more active military role\", which is 23%.\n3. The value of the lowest bar is 23.\n<answer>23</answer>\n<confidence>1.00</confidence>\n",
+    "base_answer": "23",
+    "base_boxes": [
+      {
+        "label": "lowest bar",
+        "box": [
+          283,
+          563,
+          625,
+          625
+        ]
+      }
+    ],
+    "base_strict_correct": true,
+    "base_iou": 0.0,
+    "base_quadrant": "G-A+",
+    "ft_raw": "<grounding>[{\"label\": \"chart_evidence_1\", \"box\": [689, 529, 919, 590]}]</grounding>\n<think>Grounded 1 target chart element(s) relevant to 'What's the value of the lowest bar?' and read the value '23'.</think>\n<answer>23</answer>\n",
+    "ft_answer": "23",
+    "ft_boxes": [
+      {
+        "label": "chart_evidence_1",
+        "box": [
+          689,
+          529,
+          919,
+          590
+        ]
+      }
+    ],
+    "ft_strict_correct": true,
+    "ft_iou": 0.06718346253229975,
+    "ft_quadrant": "G-A+",
+    "masked_answer": "32",
+    "probe_status": "PIXEL_GROUNDED",
+    "probe_action": "AUTO_ACCEPT",
+    "probe_confidence": 0.88
+  },
+  {
+    "idx": 8,
+    "sample_id": "twin_eval_0000_A",
+    "source": "synth_twin_eval",
+    "task_type": "numeric_qa",
+    "question": "Using both axes, what is the implied Operating value ($M) in Q3'21 (computed as Revenue multiplied by Operating Margin)? Round to 2 decimal places.",
+    "gold_answer": "50.03",
+    "gt_boxes_json": "[{\"label\": \"Q3'21 Revenue bar\", \"box\": [409, 291, 463, 830]}, {\"label\": \"Q3'21 Operating Margin marker\", \"box\": [423, 364, 449, 401]}]",
+    "base_raw": "<grounding>[{\"label\": \"Q3'21 bar (Revenue)\", \"box\": [415, 320, 585, 480], \"text\": \"204.2\"}, {\"label\": \"Q3'21 Operating Margin marker\", \"box\": [450, 280, 550, 310], \"text\": \"24.5%\"}, {\"label\": \"Revenue axis label\", \"box\": [100, 500, 180, 600]}, {\"label\": \"Operating Margin axis label\", \"box\": [850, 500, 920, 600]}]</grounding>\n204.2 * 24.5% = 49.929 -> 49.93\n<answer>49.93</answer>\n<confidence>0.99</confidence>\n",
+    "base_answer": "49.93",
+    "base_boxes": [
+      {
+        "label": "Q3'21 bar (Revenue)",
+        "box": [
+          415,
+          320,
+          585,
+          480
+        ]
+      },
+      {
+        "label": "Q3'21 Operating Margin marker",
+        "box": [
+          450,
+          280,
+          550,
+          310
+        ]
+      },
+      {
+        "label": "Revenue axis label",
+        "box": [
+          100,
+          500,
+          180,
+          600
+        ]
+      },
+      {
+        "label": "Operating Margin axis label",
+        "box": [
+          850,
+          500,
+          920,
+          600
+        ]
+      }
+    ],
+    "base_strict_correct": true,
+    "base_iou": 0.03948504915066014,
+    "base_quadrant": "G-A+",
+    "ft_raw": "<grounding>[{\"label\": \"Q3'21 Revenue bar\", \"box\": [388, 268, 452, 830]}, {\"label\": \"Q3'21 Operating Margin marker\", \"box\": [412, 341, 428, 377]}]</grounding>\n<think>In Q3'21, the left-axis Revenue bar reads 204.2 $M and the right-axis Operating Margin marker reads 24.5%. Multiplying 204.2 * (24.5 / 100) gives 50.03.</think>\n<answer>50.03</answer>\n",
+    "ft_answer": "50.03",
+    "ft_boxes": [
+      {
+        "label": "Q3'21 Revenue bar",
+        "box": [
+          388,
+          268,
+          452,
+          830
+        ]
+      },
+      {
+        "label": "Q3'21 Operating Margin marker",
+        "box": [
+          412,
+          341,
+          428,
+          377
+        ]
+      }
+    ],
+    "ft_strict_correct": true,
+    "ft_iou": 0.29865879827717673,
+    "ft_quadrant": "G-A+",
+    "masked_answer": "51.05",
+    "probe_status": "PIXEL_GROUNDED",
+    "probe_action": "AUTO_ACCEPT",
+    "probe_confidence": 0.88
+  },
+  {
+    "idx": 9,
+    "sample_id": "twin_eval_0000_B",
+    "source": "synth_twin_eval",
+    "task_type": "numeric_qa",
+    "question": "Using both axes, what is the implied Operating value ($M) in Q3'21 (computed as Revenue multiplied by Operating Margin)? Round to 2 decimal places.",
+    "gold_answer": "46.60",
+    "gt_boxes_json": "[{\"label\": \"Q3'21 Revenue bar\", \"box\": [409, 402, 463, 830]}, {\"label\": \"Q3'21 Operating Margin marker\", \"box\": [423, 301, 449, 337]}]",
+    "base_raw": "<grounding>[{\"label\": \"Q3'21 bar (Revenue)\", \"box\": [410, 320, 530, 480], \"text\": \"147.0\"}, {\"label\": \"Q3'21 Operating Margin marker\", \"box\": [430, 180, 450, 200], \"text\": \"31.7%\"}, {\"label\": \"Revenue axis label\", \"box\": [10, 480, 100, 600], \"text\": \"Revenue ($M)\"}, {\"label\": \"Operating Margin axis label\", \"box\": [850, 480, 900, 600], \"text\": \"Operating Margin (%)\"}]</grounding>\n2. 147.0 * 31.7% = 46.599 -> 46.60\n3. <answer>46.60</answer>\n<confidence>0.98</confidence>\n",
+    "base_answer": "46.60",
+    "base_boxes": [
+      {
+        "label": "Q3'21 bar (Revenue)",
+        "box": [
+          410,
+          320,
+          530,
+          480
+        ]
+      },
+      {
+        "label": "Q3'21 Operating Margin marker",
+        "box": [
+          430,
+          180,
+          450,
+          200
+        ]
+      },
+      {
+        "label": "Revenue axis label",
+        "box": [
+          10,
+          480,
+          100,
+          600
+        ]
+      },
+      {
+        "label": "Operating Margin axis label",
+        "box": [
+          850,
+          480,
+          900,
+          600
+        ]
+      }
+    ],
+    "base_strict_correct": true,
+    "base_iou": 0.02707056419927707,
+    "base_quadrant": "G-A+",
+    "ft_raw": "<grounding>[{\"label\": \"Q3'21 Revenue bar\", \"box\": [432, 401, 501, 830]}, {\"label\": \"Q3'21 Operating Margin marker\", \"box\": [462, 301, 492, 337]}]</grounding>\n<think>In Q3'21, the left-axis Revenue bar reads 147.0 $M and the right-axis Operating Margin marker reads 31.7%. Multiplying 147.0 * (31.7 / 100) gives 46.60.</think>\n<answer>46.60</answer>\n",
+    "ft_answer": "46.60",
+    "ft_boxes": [
+      {
+        "label": "Q3'21 Revenue bar",
+        "box": [
+          432,
+          401,
+          501,
+          830
+        ]
+      },
+      {
+        "label": "Q3'21 Operating Margin marker",
+        "box": [
+          462,
+          301,
+          492,
+          337
+        ]
+      }
+    ],
+    "ft_strict_correct": true,
+    "ft_iou": 0.1681835467106097,
+    "ft_quadrant": "G-A+",
+    "masked_answer": "46.60",
+    "probe_status": "UNGROUNDED_GUESS",
+    "probe_action": "DEFER_TO_ANALYST",
+    "probe_confidence": 0.2
+  },
+  {
+    "idx": 10,
+    "sample_id": "twin_eval_0001_A",
+    "source": "synth_twin_eval",
+    "task_type": "numeric_qa",
+    "question": "In the waterfall bridge, the magnitude of 'FX Impact' represents what percentage of the 'Ending Total'? Give the numeric percentage rounded to 2 decimal places.",
+    "gold_answer": "3.83",
+    "gt_boxes_json": "[{\"label\": \"FX Impact bridge bar\", \"box\": [622, 292, 680, 313]}, {\"label\": \"Ending Total bar\", \"box\": [854, 268, 912, 800]}]",
+    "base_raw": "<grounding>[{\"label\": \"FX Impact bar\", \"box\": [567, 293, 666, 353], \"label\": \"FX Impact label\", \"box\": [567, 833, 666, 863], \"label\": \"Ending Total bar\", \"box\": [767, 293, 866, 453], \"label\": \"Ending Total label\", \"box\": [767, 833, 866, 863], \"label\": \"FX Impact value\", \"box\": [567, 353, 666, 373], \"label\": \"Ending Total value\", \"box\": [767, 453, 866, 473]}]</grounding>\n- FX Impact magnitude: |-13.1| = 13.1\n- Ending Total: 342.3\n- Percentage: (13.1 / 342.3) * 100 \u2248 3.83%\n\n<answer>3.83</answer>\n<confidence>0.98</confidence>\n",
+    "base_answer": "3.83",
+    "base_boxes": [
+      {
+        "label": "Ending Total value",
+        "box": [
+          767,
+          453,
+          866,
+          473
+        ]
+      }
+    ],
+    "base_strict_correct": true,
+    "base_iou": 0.003681433304699963,
+    "base_quadrant": "G-A+",
+    "ft_raw": "<grounding>[{\"label\": \"FX Impact bridge bar\", \"box\": [600, 291, 668, 329]}, {\"label\": \"Ending Total bar\", \"box\": [844, 268, 912, 800]}]</grounding>\n<think>'FX Impact' has magnitude 13.1 $M and 'Ending Total' is 342.3 $M. Computing (13.1 / 342.3) * 100 gives 3.83%.</think>\n<answer>3.83</answer>\n",
+    "ft_answer": "3.83",
+    "ft_boxes": [
+      {
+        "label": "FX Impact bridge bar",
+        "box": [
+          600,
+          291,
+          668,
+          329
+        ]
+      },
+      {
+        "label": "Ending Total bar",
+        "box": [
+          844,
+          268,
+          912,
+          800
+        ]
+      }
+    ],
+    "ft_strict_correct": true,
+    "ft_iou": 0.5967808844271136,
+    "ft_quadrant": "G+A+",
+    "masked_answer": "3.83",
+    "probe_status": "UNGROUNDED_GUESS",
+    "probe_action": "DEFER_TO_ANALYST",
+    "probe_confidence": 0.2
+  },
+  {
+    "idx": 11,
+    "sample_id": "twin_eval_0001_B",
+    "source": "synth_twin_eval",
+    "task_type": "numeric_qa",
+    "question": "In the waterfall bridge, the magnitude of 'FX Impact' represents what percentage of the 'Ending Total'? Give the numeric percentage rounded to 2 decimal places.",
+    "gold_answer": "5.77",
+    "gt_boxes_json": "[{\"label\": \"FX Impact bridge bar\", \"box\": [622, 283, 680, 313]}, {\"label\": \"Ending Total bar\", \"box\": [854, 268, 912, 800]}]",
+    "base_raw": "<grounding>[{\"label\": \"FX Impact bar\", \"box\": [500, 310, 600, 350], \"text\": \"-19.4\"}, {\"label\": \"Ending Total bar\", \"box\": [750, 250, 850, 450], \"text\": \"336.0\"}, {\"label\": \"Prior Base bar\", \"box\": [100, 250, 200, 450], \"text\": \"244.1\"}]</grounding>\n2. 100 - (19.4 / 336.0) * 100 = 94.22%\n3. <answer>94.22</answer>\n<confidence>0.95</confidence>\n",
+    "base_answer": "94.22",
+    "base_boxes": [
+      {
+        "label": "FX Impact bar",
+        "box": [
+          500,
+          310,
+          600,
+          350
+        ]
+      },
+      {
+        "label": "Ending Total bar",
+        "box": [
+          750,
+          250,
+          850,
+          450
+        ]
+      },
+      {
+        "label": "Prior Base bar",
+        "box": [
+          100,
+          250,
+          200,
+          450
+        ]
+      }
+    ],
+    "base_strict_correct": false,
+    "base_iou": 0.0,
+    "base_quadrant": "G-A-",
+    "ft_raw": "<grounding>[{\"label\": \"FX Impact bridge bar\", \"box\": [592, 291, 662, 329]}, {\"label\": \"Ending Total bar\", \"box\": [844, 268, 914, 800]}]</grounding>\n<think>'FX Impact' has magnitude 19.4 $M and 'Ending Total' is 336.0 $M. Computing (19.4 / 336.0) * 100 gives 5.77%.</think>\n<answer>5.77</answer>\n",
+    "ft_answer": "5.77",
+    "ft_boxes": [
+      {
+        "label": "FX Impact bridge bar",
+        "box": [
+          592,
+          291,
+          662,
+          329
+        ]
+      },
+      {
+        "label": "Ending Total bar",
+        "box": [
+          844,
+          268,
+          914,
+          800
+        ]
+      }
+    ],
+    "ft_strict_correct": true,
+    "ft_iou": 0.5392857142857144,
+    "ft_quadrant": "G+A+",
+    "masked_answer": "5.77",
+    "probe_status": "UNGROUNDED_GUESS",
+    "probe_action": "DEFER_TO_ANALYST",
+    "probe_confidence": 0.2
+  }
+]
