@@ -211,3 +211,30 @@ def test_run_eval_blocks_fake_results_dir_and_runs_smoke_in_tmp(tmp_path: Path) 
     assert summary_shortcut["headline_metrics"]["grounded_G_minus_A_plus"] == 1.0
     # Pixel-mask probe catches the ungrounded lucky guess and defers it!
     assert summary_shortcut["headline_metrics"]["deferral_rate"] == 1.0
+
+
+def test_ink_cluster_masks_waterfall_top_and_horizontal_end_labels() -> None:
+    """Ink-cluster masking erases dark text above a short floating bar and right of a horizontal bar."""
+    img = Image.new("RGB", (400, 300), color=(255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    # 1. Short floating waterfall bar (wider than tall, narrow <18% width) + dark label above it
+    draw.rectangle([220, 110, 260, 128], fill=(220, 38, 38))
+    draw.rectangle([228, 92, 252, 102], fill=(20, 20, 20))  # simulated "-19.4" ink blob
+    # 2. Wide horizontal bar (>=18% width) + dark label to the right
+    draw.rectangle([40, 200, 240, 245], fill=(15, 118, 110))
+    draw.rectangle([250, 216, 282, 228], fill=(30, 30, 30))  # simulated "0.48%" ink blob
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+
+    boxes = [
+        GroundingBox(550, 367, 650, 427, label="fx_impact"),
+        GroundingBox(100, 667, 600, 817, label="mauritania"),
+    ]
+    masked_bytes = apply_counterfactual_mask(buf.getvalue(), boxes, mode="mean_fill", ink_cluster=True)
+    mask_arr = np.asarray(Image.open(io.BytesIO(masked_bytes)).convert("RGB"))
+
+    # Both simulated labels must be erased to near-white canvas (>240)
+    assert mask_arr[92:102, 228:252].mean() > 240.0
+    assert mask_arr[216:228, 250:282].mean() > 240.0
+    # Unrelated corner stays untouched
+    assert mask_arr[10:30, 10:30].mean() == 255.0

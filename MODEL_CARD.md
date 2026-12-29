@@ -45,10 +45,10 @@ Measured on `500` `FinChart-Bench` + `500` Grounded Stress (`200` `RefChartQA` t
 | `Qwen3.5-4B` + Stage-1 SFT | 62.0% / 64.0% | 80.0% | 39.25% | 52.25% | 0.382 | 89.5% | 73.25% | 73.3% | 97.5% |
 | `Qwen3.5-4B` + Answer-Only GRPO (150 steps) | 65.8% / 68.0% | 80.0% | 33.50% | 58.50% | 0.368 | 89.0% | 74.75% | 74.8% | 97.7% |
 | **`Qwen3.5-4B-TwSG-GRPO` (150 steps)** | **63.4% / 65.2%** | **80.0%** | **41.00%** | **50.75%** | **0.396** | **89.5%** | **74.00%** | **74.0%** | 97.1% |
-| **+ Pixel-Mask Deferral (46.5% deferred)** | 56.4% / 58.8% | **82.0%** | **41.25%** | 51.50% | 0.395 | 88.5% | 71.25% | **75.1%** | **30.1%** |
+| **+ Label-Aware Pixel-Mask Deferral (43.8% deferred)** | **63.6% / 65.6%** | **80.0%** | **41.25%** | **50.75%** | 0.393 | 89.0% | **74.00%** | **76.3%** | **45.8%** |
 
 ## Limitations
 
 - Designed for human-in-the-loop review with visual bounding-box evidence, not unattended execution.
 - Dense real-world earnings slides remain harder for a 4B model than for a 35B MoE model (`63.4%` vs `78.8%` on `FinChart-Bench`).
-- Counterfactual pixel-mask deferral adds a second forward pass (~2x latency) and currently averages logprobs across the full completion rather than `<answer>` tokens only, leaving `FinChart-Bench` Selective AUROC at `0.488` (`0.620` on `grounded_stress`).
+- Counterfactual pixel-mask deferral adds a second forward pass (~2x latency) and works best on open-ended numeric charts (`0.646` AUROC, `87.6%` accepted accuracy at 50% deferral) and visual tables (`0.638` AUROC, `98.0%` at 50% deferral); on multiple-choice and True/False `FinChart-Bench` items, AUROC is `0.460` because a model can still pick the same option letter by chance after the cited bar is erased.

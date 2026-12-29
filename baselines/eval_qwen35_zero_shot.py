@@ -69,8 +69,68 @@ class UnslothQwen35Predictor:
         except TypeError:
             return self.tokenizer.apply_chat_template(messages, add_generation_prompt=True)
 
+    def _extract_answer_mean_logprob(
+        self,
+        gen_ids: Any,
+        scores: Any,
+        sample_idx: int,
+        pad_id: int | None,
+        eos_id: int | None,
+    ) -> float | None:
+        """Compute mean token log-probability strictly over the <answer>...</answer> span.
+
+        Falls back to full-sequence mean logprob only when <answer> tags are absent.
+        """
+        import torch
+
+        if not scores:
+            return None
+
+        tok_ids: list[int] = []
+        tok_lps: list[float] = []
+        for step_idx, logits in enumerate(scores):
+            if step_idx >= len(gen_ids):
+                break
+            tid = int(gen_ids[step_idx].item())
+            if pad_id is not None and tid == pad_id:
+                break
+            log_p = torch.log_softmax(logits[sample_idx].float(), dim=-1)
+            tok_ids.append(tid)
+            tok_lps.append(float(log_p[tid].item()))
+            if eos_id is not None and tid == eos_id:
+                break
+
+        if not tok_lps:
+            return None
+
+        # Locate exact token indices inside <answer>...</answer> via incremental decoding
+        ans_lps: list[float] = []
+        running = ""
+        in_ans = False
+        for tid, lp in zip(tok_ids, tok_lps):
+            piece = self.tokenizer.decode([tid], skip_special_tokens=True)
+            prev_len = len(running)
+            running += piece
+            if not in_ans:
+                if "<answer>" in running:
+                    in_ans = True
+                    # Include only if this token goes past the closing '>' of <answer>
+                    tag_end = running.find("<answer>") + len("<answer>")
+                    if len(running) > tag_end:
+                        ans_lps.append(lp)
+            else:
+                if "</answer>" in running:
+                    tag_start = running.find("</answer>")
+                    if prev_len < tag_start:
+                        ans_lps.append(lp)
+                    break
+                ans_lps.append(lp)
+
+        target = ans_lps if ans_lps else tok_lps
+        return sum(target) / len(target)
+
     def predict_batch(self, items: list[tuple[bytes, str]]) -> list[dict[str, Any]]:
-        """Left-padded batched generation on GPU (~5-7x faster than batch_size=1), with optional logprobs."""
+        """Left-padded batched generation on GPU (~5-7x faster than batch_size=1), with optional answer-token logprobs."""
         import torch
 
         if len(items) == 1:
@@ -117,21 +177,7 @@ class UnslothQwen35Predictor:
         for idx in range(len(items)):
             gen_ids = gen_seq[idx, prompt_len:]
             raw_text = self.tokenizer.decode(gen_ids, skip_special_tokens=True)
-            mean_lp: float | None = None
-            if scores:
-                step_lps: list[float] = []
-                for step_idx, logits in enumerate(scores):
-                    if step_idx >= len(gen_ids):
-                        break
-                    tok_id = int(gen_ids[step_idx].item())
-                    if pad_id is not None and tok_id == pad_id:
-                        break
-                    log_p = torch.log_softmax(logits[idx].float(), dim=-1)
-                    step_lps.append(float(log_p[tok_id].item()))
-                    if eos_id is not None and tok_id == eos_id:
-                        break
-                if step_lps:
-                    mean_lp = sum(step_lps) / len(step_lps)
+            mean_lp = self._extract_answer_mean_logprob(gen_ids, scores, idx, pad_id, eos_id)
             outputs.append({"raw_text": raw_text, "answer_logprob": mean_lp})
         return outputs
 
