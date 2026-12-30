@@ -216,6 +216,67 @@ def find_ink_cluster_label_boxes(
     return extra
 
 
+def snap_boxes_to_bar_edges(
+    arr: np.ndarray,
+    px_boxes: list[tuple[int, int, int, int]],
+    bg_color: np.ndarray,
+) -> list[tuple[int, int, int, int]]:
+    """Expand predicted bar boxes along their primary axis so leftover same-color bar tips never remain."""
+    h, w = arr.shape[:2]
+    bg_i = bg_color.astype(np.int16).reshape(1, 1, 3)
+    snapped: list[tuple[int, int, int, int]] = []
+
+    for x0, y0, x1, y1 in px_boxes:
+        bw, bh = x1 - x0, y1 - y0
+        if bw < 8 or bh < 8:
+            snapped.append((x0, y0, x1, y1))
+            continue
+
+        patch = arr[y0:y1, x0:x1].astype(np.int16)
+        non_bg = np.sum(np.abs(patch - bg_i), axis=-1) > 42
+        if float(non_bg.mean()) < 0.35:
+            snapped.append((x0, y0, x1, y1))
+            continue
+
+        bar_rgb = np.median(patch[non_bg], axis=0).astype(np.int16).reshape(1, 1, 3)
+        if bw >= 1.25 * bh:
+            cx0, cx1 = max(0, x0 - int(0.15 * w)), min(w, x1 + int(0.35 * w))
+            cy0, cy1 = max(0, y0 - max(5, int(0.18 * bh))), min(h, y1 + max(5, int(0.18 * bh)))
+        elif bh >= 1.25 * bw:
+            cx0, cx1 = max(0, x0 - max(5, int(0.18 * bw))), min(w, x1 + max(5, int(0.18 * bw)))
+            cy0, cy1 = max(0, y0 - int(0.35 * h)), min(h, y1 + int(0.15 * h))
+        else:
+            cx0, cx1 = max(0, x0 - int(0.10 * w)), min(w, x1 + int(0.10 * w))
+            cy0, cy1 = max(0, y0 - int(0.10 * h)), min(h, y1 + int(0.10 * h))
+
+        corridor = arr[cy0:cy1, cx0:cx1].astype(np.int16)
+        match = np.sum(np.abs(corridor - bar_rgb), axis=-1) < 48
+        labeled, num = ndimage.label(match)
+        if num == 0:
+            snapped.append((x0, y0, x1, y1))
+            continue
+
+        inner = labeled[
+            max(0, y0 - cy0) : min(cy1 - cy0, y1 - cy0),
+            max(0, x0 - cx0) : min(cx1 - cx0, x1 - cx0),
+        ]
+        labels, counts = np.unique(inner[inner > 0], return_counts=True)
+        if labels.size == 0:
+            snapped.append((x0, y0, x1, y1))
+            continue
+        dom_label = int(labels[np.argmax(counts)])
+        ys, xs = np.where(labeled == dom_label)
+        snapped.append(
+            (
+                min(x0, cx0 + int(xs.min())),
+                min(y0, cy0 + int(ys.min())),
+                max(x1, cx0 + int(xs.max()) + 1),
+                max(y1, cy0 + int(ys.max()) + 1),
+            )
+        )
+    return snapped
+
+
 def apply_ink_cluster_mask(img: Image.Image, boxes: list[Box1000]) -> tuple[Image.Image, int, float]:
     """Cleanly erase cited bars and nearby printed value labels using the chart's background color."""
     t0 = time.perf_counter()
@@ -229,11 +290,12 @@ def apply_ink_cluster_mask(img: Image.Image, boxes: list[Box1000]) -> tuple[Imag
     bg_luma = float(0.299 * bg_color[0] + 0.587 * bg_color[1] + 0.114 * bg_color[2])
 
     raw_px = [b.to_pixels(w, h) for b in boxes]
-    extra_labels = find_ink_cluster_label_boxes(arr, raw_px, bg_luma=bg_luma)
+    snapped_px = snap_boxes_to_bar_edges(arr, raw_px, bg_color)
+    extra_labels = find_ink_cluster_label_boxes(arr, snapped_px, bg_luma=bg_luma)
     side_px = max(3, round(0.010 * w))
     padded_primary = [
         (max(0, x0 - side_px), max(0, y0 - 3), min(w, x1 + side_px), min(h, y1 + 3))
-        for x0, y0, x1, y1 in raw_px
+        for x0, y0, x1, y1 in snapped_px
     ]
     for px0, py0, px1, py1 in padded_primary + extra_labels:
         arr[py0:py1, px0:px1] = bg_uint8
@@ -552,8 +614,8 @@ with gr.Blocks(title="Chart Grounding RL") as demo:
                 True,
             ],
             [
-                str(EXAMPLES_DIR / "horizontal_bars.png"),
-                "How many bars are shown in the chart?",
+                str(EXAMPLES_DIR / "footnote_adjusted.png"),
+                "Accounting for Footnote 1 at the bottom of the chart, what is the footnote-adjusted Gross Bookings ($M) for EMEA?",
                 True,
             ],
         ],

@@ -148,6 +148,19 @@ def test_pixel_mask_probe_erases_bar_fast_and_flags_ungrounded_guesses() -> None
     assert res_ungrounded.status == "UNGROUNDED_GUESS"
     assert res_ungrounded.action == "DEFER_TO_ANALYST"
 
+    # Short horizontal bar box (stopping at 75% width) snaps to full bar edge + erases right-end value text
+    hbar_img = Image.new("RGB", (500, 220), color=(255, 255, 255))
+    hdraw = ImageDraw.Draw(hbar_img)
+    hdraw.rectangle([50, 70, 380, 140], fill=(24, 145, 130))
+    hdraw.text((390, 96), "0.48%", fill=(40, 40, 40))
+    hbuf = io.BytesIO()
+    hbar_img.save(hbuf, format="PNG")
+    short_hbox = [GroundingBox(100, 318, 600, 636, label="short_hbar")]  # x1=300px, 80px short of 380px tip
+    hmasked = np.asarray(Image.open(io.BytesIO(apply_counterfactual_mask(hbuf.getvalue(), short_hbox, mode="mean_fill"))))
+    # Neither colored bar stub [310..375] nor right-hand label [390..420] remains dark/colored
+    assert hmasked[80:130, 310:375].mean() > 245.0
+    assert hmasked[92:115, 390:425].mean() > 245.0
+
 
 def test_run_eval_blocks_fake_results_dir_and_runs_smoke_in_tmp(tmp_path: Path) -> None:
     png_bytes = _make_test_chart_png()
